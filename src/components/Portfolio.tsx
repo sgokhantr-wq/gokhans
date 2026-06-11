@@ -1,158 +1,154 @@
-import React from 'react';
-import type { Project } from '../types';
-import { motion } from 'framer-motion';
-import { Database, Layout, Cog, CheckCircle2 } from 'lucide-react';
+import React, { useRef } from 'react';
+import { motion, useInView } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { ArrowRight, CheckCircle2, Bot, GitBranch, Eye, FileSpreadsheet } from 'lucide-react';
 
-const projects: Project[] = [
+type CaseStudy = {
+    icon: React.ElementType;
+    title: string;
+    problem: string;
+    system: string;
+    tools: string;
+    tags: string[];
+    results: string[];
+};
+
+const caseStudies: CaseStudy[] = [
     {
-        id: '1',
+        icon: Bot,
+        title: 'Centaurus AI — Quote Automation Agent',
+        problem: 'Sales engineers spent hours translating free-form customer inquiry emails into structured quotes, re-keying part numbers and prices by hand.',
+        system: 'An email-to-quote pipeline: inbox watcher → LLM extraction layer (fine-tuned open-source models, self-hosted) → catalog matching against the ERP → human review gate before anything is sent.',
+        tools: 'Model fine-tuning and deployment, extraction prompts, BC catalog matcher, draft-quote generator.',
+        tags: ['LLaMA', 'Python', 'D365 BC', 'On-prem'],
+        results: ['Quotes drafted in seconds, not hours', 'Running in production at my current workplace', 'Humans approve — AI drafts'],
+    },
+    {
+        icon: GitBranch,
         title: 'Automated PO Issuance System',
-        summary: 'A Python service that monitors inventory levels in Business Central, calculates reorder points based on lead-time variability, and drafts Purchase Orders automatically.',
+        problem: 'Stockouts kept recurring because reorder decisions relied on static reorder points and a weekly manual review of inventory reports.',
+        system: 'A replenishment loop around Business Central: inventory monitor → reorder-point engine that accounts for lead-time variability → PO drafting service → planner approval.',
+        tools: 'Python monitoring service, lead-time statistics model, BC API integration, SQL reporting.',
         tags: ['Python', 'Business Central API', 'SQL'],
-        metrics: ['Reduced stockouts by 24%', 'Saved 12 hrs/week'],
-        iconType: 'auto',
+        results: ['Reduced stockouts by 24%', 'Saved 12 hrs/week of manual review'],
     },
     {
-        id: '2',
-        title: 'Production Schedule Dashboard',
-        summary: 'Real-time Power BI dashboard displayed on the shop floor. Combines machine sensor data with ERP job lists to show actual vs. planned throughput.',
-        tags: ['Power BI', 'DAX', 'IoT'],
-        metrics: ['Improved OEE by 8%', 'Real-time visibility'],
-        iconType: 'bi',
-    },
-    {
-        id: '3',
-        title: 'Legacy App Data Scraper',
-        summary: 'Desktop vision agent using PyAutoGUI and OpenCV to extract shipping data from a 15-year-old AS/400 terminal emulator without API access.',
+        icon: Eye,
+        title: 'Legacy Vision Scraper',
+        problem: 'Shipping data lived inside a 15-year-old AS/400 terminal emulator with no API, no export, and no vendor support — re-typed daily by hand.',
+        system: 'A desktop vision agent: screen capture → OpenCV template matching to locate fields → OCR extraction → validation rules → clean CSV handoff to the ERP.',
+        tools: 'PyAutoGUI navigation scripts, OpenCV matchers, OCR pipeline, validation layer.',
         tags: ['OpenCV', 'PyAutoGUI', 'OCR'],
-        metrics: ['100% data accuracy', 'Eliminated manual entry'],
-        iconType: 'auto',
+        results: ['100% data accuracy', 'Eliminated manual entry entirely'],
     },
     {
-        id: '4',
+        icon: FileSpreadsheet,
         title: 'Inventory Aging Analysis',
-        summary: 'Complex SQL model transforming transaction ledgers into specific aging buckets (0-30, 31-60, etc.) to identify slow-moving capital.',
+        problem: 'Slow-moving capital was invisible: transaction ledgers existed, but nobody could see which inventory had quietly stopped turning.',
+        system: 'A SQL data model transforming raw transaction ledgers into aging buckets (0-30, 31-60, 61-90, 90+), refreshed on an automated monthly cadence with finance-ready outputs.',
+        tools: 'SQL Server model, bucket classification logic, automated monthly report.',
         tags: ['SQL Server', 'Data Modeling', 'Finance'],
-        metrics: ['$200k inventory released', 'Monthly auto-report'],
-        iconType: 'erp',
+        results: ['$200K of inventory released', 'Monthly report runs itself'],
     },
 ];
 
-type IconConfig = {
-    icon: React.ReactNode;
-    borderHover: string;
-    iconBg: string;
-    tagBg: string;
-    tagText: string;
-    metricColor: string;
-    barColor: string;
-};
+const CaseCard: React.FC<{ cs: CaseStudy; index: number }> = ({ cs, index }) => {
+    const ref = useRef(null);
+    const inView = useInView(ref, { once: true, margin: '-60px' });
+    const Icon = cs.icon;
+    return (
+        <motion.article
+            ref={ref}
+            initial={{ opacity: 0, y: 40 }}
+            animate={inView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.6, delay: (index % 2) * 0.1, ease: 'easeOut' }}
+            className="panel panel-hover flex h-full flex-col p-7"
+        >
+            <div className="flex items-center gap-4">
+                <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-2.5">
+                    <Icon className="h-5 w-5 text-emerald-400" />
+                </div>
+                <h3 className="font-display text-lg font-semibold leading-snug text-white">{cs.title}</h3>
+            </div>
 
-const iconConfig: Record<string, IconConfig> = {
-    erp: {
-        icon: <Database className="w-5 h-5 text-blue-400" />,
-        borderHover: 'hover:border-blue-700/50',
-        iconBg: 'bg-blue-950/60 border-blue-800/30',
-        tagBg: 'bg-blue-950/50 border-blue-800/30',
-        tagText: 'text-blue-300',
-        metricColor: 'text-blue-400',
-        barColor: 'bg-blue-700',
-    },
-    auto: {
-        icon: <Cog className="w-5 h-5 text-slate-300" />,
-        borderHover: 'hover:border-slate-600',
-        iconBg: 'bg-slate-800/60 border-slate-700/30',
-        tagBg: 'bg-slate-800/60 border-slate-700/30',
-        tagText: 'text-slate-300',
-        metricColor: 'text-amber-400',
-        barColor: 'bg-slate-600',
-    },
-    bi: {
-        icon: <Layout className="w-5 h-5 text-blue-300" />,
-        borderHover: 'hover:border-blue-800/50',
-        iconBg: 'bg-blue-950/60 border-blue-900/30',
-        tagBg: 'bg-blue-950/50 border-blue-900/30',
-        tagText: 'text-blue-300',
-        metricColor: 'text-blue-400',
-        barColor: 'bg-blue-800',
-    },
+            <dl className="mt-6 flex-1 space-y-4 text-sm leading-relaxed">
+                <div>
+                    <dt className="font-mono text-[11px] uppercase tracking-widest text-amber-400/80">The problem</dt>
+                    <dd className="mt-1 text-zinc-400">{cs.problem}</dd>
+                </div>
+                <div>
+                    <dt className="font-mono text-[11px] uppercase tracking-widest text-sky-400/80">The system I designed</dt>
+                    <dd className="mt-1 text-zinc-400">{cs.system}</dd>
+                </div>
+                <div>
+                    <dt className="font-mono text-[11px] uppercase tracking-widest text-emerald-400/80">The tools I built</dt>
+                    <dd className="mt-1 text-zinc-400">{cs.tools}</dd>
+                </div>
+            </dl>
+
+            <div className="mt-6 flex flex-wrap gap-2">
+                {cs.tags.map((tag) => (
+                    <span key={tag} className="rounded-md border border-white/[0.07] bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-zinc-400">
+                        {tag}
+                    </span>
+                ))}
+            </div>
+
+            <div className="mt-5 space-y-2 border-t border-white/[0.06] pt-4">
+                {cs.results.map((r) => (
+                    <div key={r} className="flex items-center gap-2.5">
+                        <CheckCircle2 className="h-3.5 w-3.5 flex-shrink-0 text-emerald-400" />
+                        <span className="font-mono text-xs text-emerald-400">{r}</span>
+                    </div>
+                ))}
+            </div>
+        </motion.article>
+    );
 };
 
 const Portfolio: React.FC = () => {
     return (
         <div className="relative min-h-screen">
-            <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:72px_72px] pointer-events-none" />
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-blue-900/6 rounded-full blur-3xl pointer-events-none" />
+            <div className="grid-bg pointer-events-none absolute inset-0" />
+            <div className="pointer-events-none absolute left-1/2 top-0 h-[300px] w-[700px] -translate-x-1/2 rounded-full bg-emerald-500/[0.04] blur-3xl" />
 
-            <section className="container mx-auto px-4 py-16 relative z-10">
+            <section className="container relative z-10 mx-auto px-4 py-20">
                 <motion.div
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.7 }}
-                    className="max-w-3xl mb-16"
+                    className="mb-14 max-w-3xl"
                 >
-                    <span className="inline-block text-xs font-mono tracking-widest text-blue-400 mb-5 border border-blue-800/40 rounded-full px-4 py-1.5 bg-blue-950/40">
-                        SELECTED WORK
-                    </span>
-                    <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-5 leading-tight tracking-tight">
-                        Built to Solve{' '}
-                        <span className="text-blue-400">
-                            Real Problems
-                        </span>
-                    </h2>
-                    <p className="text-slate-400 text-lg leading-relaxed">
-                        Automation tools, data pipelines, and intelligence systems designed for specific production bottlenecks. Each project delivered measurable results.
+                    <span className="eyebrow">Case Studies</span>
+                    <h1 className="mt-4 font-display text-4xl font-bold leading-tight tracking-tight text-white md:text-5xl">
+                        Problem → <span className="text-sky-400">System</span> → <span className="text-emerald-400">Tool</span> → Result
+                    </h1>
+                    <p className="mt-5 text-lg leading-relaxed text-zinc-400">
+                        Every project follows the same arc: find the bottleneck, design the system around it,
+                        then build the tool that makes it permanent. Here are four that shipped.
                     </p>
                 </motion.div>
 
-                <div className="grid md:grid-cols-2 gap-5">
-                    {projects.map((project, idx) => {
-                        const cfg = iconConfig[project.iconType] ?? iconConfig.auto;
-                        return (
-                            <motion.div
-                                key={project.id}
-                                initial={{ opacity: 0, y: 40 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.55, delay: idx * 0.1, ease: 'easeOut' }}
-                                className={`group relative bg-[#111116] border border-slate-800 rounded-2xl overflow-hidden ${cfg.borderHover} hover:bg-[#13131a] transition-all duration-300`}
-                            >
-                                <div className="p-7">
-                                    <div className={`inline-flex p-2.5 rounded-xl ${cfg.iconBg} mb-5 border`}>
-                                        {cfg.icon}
-                                    </div>
-
-                                    <h3 className="text-lg font-bold text-slate-100 mb-3 leading-snug group-hover:text-white transition-colors">
-                                        {project.title}
-                                    </h3>
-
-                                    <p className="text-slate-500 text-sm mb-6 leading-relaxed">
-                                        {project.summary}
-                                    </p>
-
-                                    <div className="flex flex-wrap gap-2 mb-6">
-                                        {project.tags.map(tag => (
-                                            <span
-                                                key={tag}
-                                                className={`px-3 py-1 ${cfg.tagBg} ${cfg.tagText} text-xs rounded-lg font-mono border`}
-                                            >
-                                                {tag}
-                                            </span>
-                                        ))}
-                                    </div>
-
-                                    <div className="pt-5 border-t border-slate-800/60 space-y-2.5">
-                                        {project.metrics.map((metric, i) => (
-                                            <div key={i} className="flex items-center gap-2.5">
-                                                <CheckCircle2 className={`w-3.5 h-3.5 flex-shrink-0 ${cfg.metricColor}`} />
-                                                <span className={`text-xs font-mono ${cfg.metricColor}`}>{metric}</span>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            </motion.div>
-                        );
-                    })}
+                <div className="grid gap-5 lg:grid-cols-2">
+                    {caseStudies.map((cs, i) => (
+                        <CaseCard key={cs.title} cs={cs} index={i} />
+                    ))}
                 </div>
+
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6 }}
+                    className="mt-16 text-center"
+                >
+                    <p className="text-zinc-500">Want the full architecture walkthrough on any of these?</p>
+                    <Link to="/contact"
+                        className="mt-5 inline-flex items-center rounded-xl bg-emerald-400 px-7 py-3 font-semibold text-ink-950 transition-all hover:bg-emerald-300">
+                        Let's talk
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                </motion.div>
             </section>
         </div>
     );

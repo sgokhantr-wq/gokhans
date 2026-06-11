@@ -8,106 +8,109 @@ const fadeUp = (delay: number) => ({
     transition: { duration: 0.6, delay, ease: 'easeOut' as const }
 });
 
+const inputCls =
+    'w-full rounded-xl border border-white/[0.08] bg-black/30 px-4 py-3 text-sm text-white ' +
+    'placeholder:text-zinc-700 transition-all focus:border-emerald-400/50 focus:outline-none focus:ring-1 focus:ring-emerald-400/20';
+
 const Contact: React.FC = () => {
     const [submitted, setSubmitted] = useState(false);
+    const [form, setForm] = useState({ name: '', company: '', email: '', topic: 'Job Opportunity', message: '' });
 
+    const set = (field: keyof typeof form) =>
+        (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
+            setForm({ ...form, [field]: e.target.value });
+
+    // Static site, no backend: compose the message into a prefilled email instead.
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        const subject = encodeURIComponent(`[${form.topic}] ${form.name}${form.company ? ' · ' + form.company : ''}`);
+        const body = encodeURIComponent(
+            `${form.message}\n\n—\n${form.name}\n${form.company}\n${form.email}`
+        );
+        window.location.href = `mailto:gokusahin@gmail.com?subject=${subject}&body=${body}`;
         setSubmitted(true);
     };
 
     return (
         <div className="relative min-h-screen">
-            <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.015)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.015)_1px,transparent_1px)] bg-[size:72px_72px] pointer-events-none" />
-            <div className="absolute top-0 right-1/4 w-[500px] h-[400px] bg-blue-900/6 rounded-full blur-3xl pointer-events-none" />
+            <div className="grid-bg pointer-events-none absolute inset-0" />
+            <div className="pointer-events-none absolute right-1/4 top-0 h-[400px] w-[500px] rounded-full bg-emerald-500/[0.04] blur-3xl" />
 
-            <section className="container mx-auto px-4 py-16 max-w-5xl relative z-10">
+            <section className="container relative z-10 mx-auto max-w-5xl px-4 py-20">
 
                 <motion.div {...fadeUp(0)} className="mb-14">
-                    <span className="inline-block text-xs font-mono tracking-widest text-blue-400 mb-5 border border-blue-800/40 rounded-full px-4 py-1.5 bg-blue-950/40">
-                        GET IN TOUCH
-                    </span>
-                    <h2 className="text-4xl md:text-5xl font-extrabold text-white mb-4 leading-tight tracking-tight">
-                        Ready to{' '}
-                        <span className="text-blue-400">Contribute</span>
-                        {' '}from Day One
-                    </h2>
-                    <p className="text-slate-400 text-lg max-w-2xl leading-relaxed">
-                        Whether it's production planning, ERP implementation, or building AI tools for operations, reach out and let's talk.
+                    <span className="eyebrow">Get in Touch</span>
+                    <h1 className="mt-4 font-display text-4xl font-bold leading-tight tracking-tight text-white md:text-5xl">
+                        Ready to <span className="text-emerald-400">contribute</span> from day one
+                    </h1>
+                    <p className="mt-5 max-w-2xl text-lg leading-relaxed text-zinc-400">
+                        Whether it's production planning, ERP architecture, or building AI tools for
+                        operations — reach out and let's talk.
                     </p>
                 </motion.div>
 
-                <div className="grid lg:grid-cols-2 gap-10">
+                <div className="grid gap-10 lg:grid-cols-2">
 
                     <motion.div {...fadeUp(0.15)} className="space-y-4">
-                        <a
-                            href="mailto:gokusahin@gmail.com"
-                            className="flex items-center gap-4 p-4 rounded-xl bg-[#111116] border border-slate-800 hover:border-blue-700/40 hover:bg-[#13131a] transition-all duration-300 group"
-                        >
-                            <div className="p-2.5 rounded-lg bg-blue-950/60 border border-blue-800/30 flex-shrink-0">
-                                <Mail size={16} className="text-blue-400" />
+                        <a href="mailto:gokusahin@gmail.com"
+                            className="panel panel-hover group flex items-center gap-4 p-4">
+                            <div className="flex-shrink-0 rounded-lg border border-emerald-400/20 bg-emerald-400/5 p-2.5">
+                                <Mail size={16} className="text-emerald-400" />
                             </div>
                             <div>
-                                <p className="text-xs text-slate-600 mb-0.5 font-mono uppercase tracking-wider">Email</p>
-                                <p className="text-sm text-slate-300 group-hover:text-blue-300 transition-colors font-medium">gokusahin@gmail.com</p>
+                                <p className="mb-0.5 font-mono text-xs uppercase tracking-wider text-zinc-600">Email</p>
+                                <p className="text-sm font-medium text-zinc-300 transition-colors group-hover:text-emerald-300">gokusahin@gmail.com</p>
                             </div>
                         </a>
 
-                        <a
-                            href="https://www.linkedin.com/in/gokhan-sahin-417b8a171/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-4 p-4 rounded-xl bg-[#111116] border border-slate-800 hover:border-[#0077b5]/40 hover:bg-[#13131a] transition-all duration-300 group"
-                        >
-                            <div className="p-2.5 rounded-lg bg-[#0077b5]/10 border border-[#0077b5]/20 flex-shrink-0">
-                                <Linkedin size={16} className="text-[#0077b5]" />
+                        <a href="https://www.linkedin.com/in/gokhan-sahin-417b8a171/" target="_blank" rel="noopener noreferrer"
+                            className="panel panel-hover group flex items-center gap-4 p-4">
+                            <div className="flex-shrink-0 rounded-lg border border-sky-400/20 bg-sky-400/5 p-2.5">
+                                <Linkedin size={16} className="text-sky-400" />
                             </div>
                             <div>
-                                <p className="text-xs text-slate-600 mb-0.5 font-mono uppercase tracking-wider">LinkedIn</p>
-                                <p className="text-sm text-slate-300 group-hover:text-[#0095d9] transition-colors font-medium">gokhan-sahin-417b8a171</p>
+                                <p className="mb-0.5 font-mono text-xs uppercase tracking-wider text-zinc-600">LinkedIn</p>
+                                <p className="text-sm font-medium text-zinc-300 transition-colors group-hover:text-sky-300">gokhan-sahin-417b8a171</p>
                             </div>
                         </a>
 
-                        <div className="flex items-center gap-4 p-4 rounded-xl bg-[#111116] border border-slate-800/60">
-                            <div className="p-2.5 rounded-lg bg-slate-800/60 border border-slate-700/30 flex-shrink-0">
-                                <MapPin size={16} className="text-slate-500" />
+                        <div className="panel flex items-center gap-4 p-4">
+                            <div className="flex-shrink-0 rounded-lg border border-white/[0.08] bg-white/[0.03] p-2.5">
+                                <MapPin size={16} className="text-zinc-500" />
                             </div>
                             <div>
-                                <p className="text-xs text-slate-600 mb-0.5 font-mono uppercase tracking-wider">Availability</p>
-                                <p className="text-sm text-slate-400 font-medium">Open to remote and on-site roles</p>
+                                <p className="mb-0.5 font-mono text-xs uppercase tracking-wider text-zinc-600">Availability</p>
+                                <p className="text-sm font-medium text-zinc-400">Open to remote and on-site roles</p>
                             </div>
                         </div>
 
-                        <div className="bg-[#111116] border border-slate-800 rounded-2xl p-6 mt-2">
-                            <h3 className="text-sm font-semibold text-slate-300 flex items-center gap-2 mb-4">
-                                <FileText className="text-blue-400" size={16} />
+                        <div className="panel p-6">
+                            <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-zinc-300">
+                                <FileText className="text-emerald-400" size={16} />
                                 Resume
                             </h3>
-                            <a
-                                href="/resume.pdf"
-                                download="Gokhan_Sahin_Resume.pdf"
-                                className="flex items-center justify-between p-4 bg-black/40 border border-slate-800/80 rounded-xl hover:border-blue-700/40 hover:bg-blue-950/10 transition-all duration-300 group"
-                            >
+                            <a href="/resume.pdf" download="Gokhan_Sahin_Resume.pdf"
+                                className="group flex items-center justify-between rounded-xl border border-white/[0.08] bg-black/30 p-4 transition-all duration-300 hover:border-emerald-400/30 hover:bg-emerald-400/[0.03]">
                                 <div>
-                                    <div className="text-slate-200 font-medium text-sm group-hover:text-blue-300 transition-colors">Download Full CV</div>
-                                    <div className="text-xs text-slate-600 mt-0.5">PDF · Certifications and project timeline</div>
+                                    <div className="text-sm font-medium text-zinc-200 transition-colors group-hover:text-emerald-300">Download Full CV</div>
+                                    <div className="mt-0.5 text-xs text-zinc-600">PDF · Certifications and project timeline</div>
                                 </div>
-                                <FileText className="text-slate-700 group-hover:text-blue-400 transition-colors flex-shrink-0" size={15} />
+                                <FileText className="flex-shrink-0 text-zinc-700 transition-colors group-hover:text-emerald-400" size={15} />
                             </a>
                         </div>
 
-                        <div className="bg-[#111116] border border-slate-800 rounded-2xl p-6">
-                            <h3 className="text-sm font-semibold text-slate-300 mb-4">What I Bring</h3>
+                        <div className="panel p-6">
+                            <h3 className="mb-4 text-sm font-semibold text-zinc-300">What I bring</h3>
                             <div className="space-y-3">
                                 {[
-                                    'Production planning and MRP configuration',
-                                    'ERP implementation and data migration (D365 BC)',
-                                    'Python automation and data pipelines',
-                                    'AI tools deployed for operational workflows',
-                                ].map((item, i) => (
-                                    <div key={i} className="flex items-start gap-3">
-                                        <CheckCircle2 className="w-4 h-4 text-blue-500 flex-shrink-0 mt-0.5" />
-                                        <span className="text-sm text-slate-500 leading-relaxed">{item}</span>
+                                    'ERP architecture and data migration (D365 BC)',
+                                    'Production planning and MRP system design',
+                                    'Python automation tools and data pipelines',
+                                    'Self-hosted AI agents in production use',
+                                ].map((item) => (
+                                    <div key={item} className="flex items-start gap-3">
+                                        <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-400" />
+                                        <span className="text-sm leading-relaxed text-zinc-500">{item}</span>
                                     </div>
                                 ))}
                             </div>
@@ -115,53 +118,52 @@ const Contact: React.FC = () => {
                     </motion.div>
 
                     <motion.div {...fadeUp(0.25)}>
-                        <div className="bg-[#111116] border border-slate-800 rounded-2xl p-8 h-full">
+                        <div className="panel h-full p-8">
                             {submitted ? (
-                                <div className="h-full flex flex-col items-center justify-center text-center space-y-4 min-h-[420px]">
-                                    <div className="w-16 h-16 bg-blue-950/60 rounded-full flex items-center justify-center border border-blue-800/40">
-                                        <CheckCircle2 className="w-8 h-8 text-blue-400" />
+                                <div className="flex h-full min-h-[420px] flex-col items-center justify-center space-y-4 text-center">
+                                    <div className="flex h-16 w-16 items-center justify-center rounded-full border border-emerald-400/30 bg-emerald-400/10">
+                                        <CheckCircle2 className="h-8 w-8 text-emerald-400" />
                                     </div>
-                                    <h3 className="text-xl font-bold text-white">Message Sent</h3>
-                                    <p className="text-slate-500 max-w-xs text-sm leading-relaxed">I'll review and get back to you within 24 hours.</p>
-                                    <button
-                                        onClick={() => setSubmitted(false)}
-                                        className="text-blue-400 hover:text-blue-300 text-sm font-medium mt-4 transition-colors"
-                                    >
-                                        Send another message
+                                    <h3 className="font-display text-xl font-bold text-white">Email Drafted</h3>
+                                    <p className="max-w-xs text-sm leading-relaxed text-zinc-500">
+                                        Your mail app should have opened with the message ready to send.
+                                        I respond to every message personally, usually within 24 hours.
+                                    </p>
+                                    <button onClick={() => setSubmitted(false)}
+                                        className="mt-4 text-sm font-medium text-emerald-400 transition-colors hover:text-emerald-300">
+                                        Write another message
                                     </button>
                                 </div>
                             ) : (
                                 <form onSubmit={handleSubmit} className="space-y-5">
                                     <div className="mb-6">
-                                        <h3 className="text-xl font-bold text-white">Let's Connect</h3>
-                                        <p className="text-slate-500 text-sm mt-1">Tell me about the role or opportunity.</p>
+                                        <h3 className="font-display text-xl font-bold text-white">Let's connect</h3>
+                                        <p className="mt-1 text-sm text-zinc-500">Tell me about the role or opportunity.</p>
                                     </div>
 
-                                    <div className="grid md:grid-cols-2 gap-4">
+                                    <div className="grid gap-4 md:grid-cols-2">
                                         <div className="space-y-1.5">
-                                            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Name</label>
-                                            <input required type="text"
-                                                className="w-full bg-black/40 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm placeholder:text-slate-700 focus:outline-none focus:border-blue-600/60 focus:ring-1 focus:ring-blue-600/20 transition-all"
-                                                placeholder="Your name" />
+                                            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Name</label>
+                                            <input required type="text" value={form.name} onChange={set('name')}
+                                                className={inputCls} placeholder="Your name" />
                                         </div>
                                         <div className="space-y-1.5">
-                                            <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Company</label>
-                                            <input type="text"
-                                                className="w-full bg-black/40 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm placeholder:text-slate-700 focus:outline-none focus:border-blue-600/60 focus:ring-1 focus:ring-blue-600/20 transition-all"
-                                                placeholder="Company name" />
+                                            <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Company</label>
+                                            <input type="text" value={form.company} onChange={set('company')}
+                                                className={inputCls} placeholder="Company name" />
                                         </div>
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Email</label>
-                                        <input required type="email"
-                                            className="w-full bg-black/40 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm placeholder:text-slate-700 focus:outline-none focus:border-blue-600/60 focus:ring-1 focus:ring-blue-600/20 transition-all"
-                                            placeholder="your@email.com" />
+                                        <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Email</label>
+                                        <input required type="email" value={form.email} onChange={set('email')}
+                                            className={inputCls} placeholder="your@email.com" />
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Topic</label>
-                                        <select className="w-full bg-black/40 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-blue-600/60 focus:ring-1 focus:ring-blue-600/20 transition-all appearance-none">
+                                        <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Topic</label>
+                                        <select value={form.topic} onChange={set('topic')}
+                                            className={`${inputCls} appearance-none`}>
                                             <option>Job Opportunity</option>
                                             <option>ERP Implementation Project</option>
                                             <option>Automation Consultation</option>
@@ -170,20 +172,21 @@ const Contact: React.FC = () => {
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Message</label>
-                                        <textarea rows={4}
-                                            className="w-full bg-black/40 border border-slate-800 rounded-xl px-4 py-3 text-white text-sm placeholder:text-slate-700 focus:outline-none focus:border-blue-600/60 focus:ring-1 focus:ring-blue-600/20 transition-all resize-none"
+                                        <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Message</label>
+                                        <textarea rows={4} required value={form.message} onChange={set('message')}
+                                            className={`${inputCls} resize-none`}
                                             placeholder="Tell me about the role, project, or what you need..." />
                                     </div>
 
                                     <button type="submit"
-                                        className="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3.5 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg shadow-blue-900/30 hover:scale-[1.01]"
-                                    >
-                                        <Send className="w-4 h-4 mr-2" />
+                                        className="flex w-full items-center justify-center rounded-xl bg-emerald-400 py-3.5 font-bold text-ink-950 shadow-lg shadow-emerald-500/15 transition-all duration-300 hover:bg-emerald-300">
+                                        <Send className="mr-2 h-4 w-4" />
                                         Send Message
                                     </button>
 
-                                    <p className="text-xs text-slate-700 text-center">No spam. I respond to every message personally.</p>
+                                    <p className="text-center text-xs text-zinc-700">
+                                        Opens your mail app with the message prefilled. No spam, ever.
+                                    </p>
                                 </form>
                             )}
                         </div>
