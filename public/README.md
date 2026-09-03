@@ -11,4 +11,4 @@ To enable resume downloads on your website:
 **Current file expected:** `resume.pdf`
 **Download name shown to users:** `Gokhan_Sahin_Resume.pdf`
 
-You can change the download filename in `src/components/Hero.tsx` if needed.
+Both names live in `src/content/site.ts` (`resumeFile`, `resumeDownloadName`).

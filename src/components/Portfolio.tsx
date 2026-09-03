@@ -1,56 +1,10 @@
 import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Bot, GitBranch, Eye, FileSpreadsheet } from 'lucide-react';
-
-type CaseStudy = {
-    icon: React.ElementType;
-    title: string;
-    problem: string;
-    system: string;
-    tools: string;
-    tags: string[];
-    results: string[];
-};
-
-const caseStudies: CaseStudy[] = [
-    {
-        icon: Bot,
-        title: 'Centaurus AI — Quote Automation Agent',
-        problem: 'Sales engineers spent hours translating free-form customer inquiry emails into structured quotes, re-keying part numbers and prices by hand.',
-        system: 'An email-to-quote pipeline: inbox watcher → LLM extraction layer (fine-tuned open-source models, self-hosted) → catalog matching against the ERP → human review gate before anything is sent.',
-        tools: 'Model fine-tuning and deployment, extraction prompts, BC catalog matcher, draft-quote generator.',
-        tags: ['LLaMA', 'Python', 'D365 BC', 'On-prem'],
-        results: ['Quotes drafted in seconds, not hours', 'Running in production at my current workplace', 'Humans approve — AI drafts'],
-    },
-    {
-        icon: GitBranch,
-        title: 'Automated PO Issuance System',
-        problem: 'Stockouts kept recurring because reorder decisions relied on static reorder points and a weekly manual review of inventory reports.',
-        system: 'A replenishment loop around Business Central: inventory monitor → reorder-point engine that accounts for lead-time variability → PO drafting service → planner approval.',
-        tools: 'Python monitoring service, lead-time statistics model, BC API integration, SQL reporting.',
-        tags: ['Python', 'Business Central API', 'SQL'],
-        results: ['Reduced stockouts by 24%', 'Saved 12 hrs/week of manual review'],
-    },
-    {
-        icon: Eye,
-        title: 'Legacy Vision Scraper',
-        problem: 'Shipping data lived inside a 15-year-old AS/400 terminal emulator with no API, no export, and no vendor support — re-typed daily by hand.',
-        system: 'A desktop vision agent: screen capture → OpenCV template matching to locate fields → OCR extraction → validation rules → clean CSV handoff to the ERP.',
-        tools: 'PyAutoGUI navigation scripts, OpenCV matchers, OCR pipeline, validation layer.',
-        tags: ['OpenCV', 'PyAutoGUI', 'OCR'],
-        results: ['100% data accuracy', 'Eliminated manual entry entirely'],
-    },
-    {
-        icon: FileSpreadsheet,
-        title: 'Inventory Aging Analysis',
-        problem: 'Slow-moving capital was invisible: transaction ledgers existed, but nobody could see which inventory had quietly stopped turning.',
-        system: 'A SQL data model transforming raw transaction ledgers into aging buckets (0-30, 31-60, 61-90, 90+), refreshed on an automated monthly cadence with finance-ready outputs.',
-        tools: 'SQL Server model, bucket classification logic, automated monthly report.',
-        tags: ['SQL Server', 'Data Modeling', 'Finance'],
-        results: ['$200K of inventory released', 'Monthly report runs itself'],
-    },
-];
+import { ArrowRight, ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import type { CaseStudy } from '../types';
+import { CASE_STUDIES, CASE_STUDY_GROUPS } from '../content/caseStudies';
+import { Tag } from './ui/Tag';
 
 const CaseCard: React.FC<{ cs: CaseStudy; index: number }> = ({ cs, index }) => {
     const ref = useRef(null);
@@ -62,16 +16,21 @@ const CaseCard: React.FC<{ cs: CaseStudy; index: number }> = ({ cs, index }) => 
             initial={{ opacity: 0, y: 40 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, delay: (index % 2) * 0.1, ease: 'easeOut' }}
-            className="panel panel-hover flex h-full flex-col p-7"
+            className={`panel panel-hover flex h-full flex-col p-7 ${cs.featured ? 'lg:col-span-2 border-emerald-400/20' : ''}`}
         >
             <div className="flex items-center gap-4">
                 <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/5 p-2.5">
                     <Icon className="h-5 w-5 text-emerald-400" />
                 </div>
                 <h3 className="font-display text-lg font-semibold leading-snug text-white">{cs.title}</h3>
+                {cs.featured && (
+                    <span className="ml-auto hidden rounded-full border border-emerald-400/20 bg-emerald-400/5 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-emerald-400 sm:inline-block">
+                        featured
+                    </span>
+                )}
             </div>
 
-            <dl className="mt-6 flex-1 space-y-4 text-sm leading-relaxed">
+            <dl className={`mt-6 flex-1 gap-4 text-sm leading-relaxed ${cs.featured ? 'grid md:grid-cols-3' : 'space-y-4'}`}>
                 <div>
                     <dt className="font-mono text-[11px] uppercase tracking-widest text-amber-400/80">The problem</dt>
                     <dd className="mt-1 text-zinc-400">{cs.problem}</dd>
@@ -87,20 +46,25 @@ const CaseCard: React.FC<{ cs: CaseStudy; index: number }> = ({ cs, index }) => 
             </dl>
 
             <div className="mt-6 flex flex-wrap gap-2">
-                {cs.tags.map((tag) => (
-                    <span key={tag} className="rounded-md border border-white/[0.07] bg-white/[0.03] px-2.5 py-1 font-mono text-[11px] text-zinc-400">
-                        {tag}
-                    </span>
-                ))}
+                {cs.tags.map((tag) => <Tag key={tag}>{tag}</Tag>)}
             </div>
 
-            <div className="mt-5 space-y-2 border-t border-white/[0.06] pt-4">
-                {cs.results.map((r) => (
-                    <div key={r} className="flex items-center gap-2.5">
-                        <CheckCircle2 className="h-3.5 w-3.5 flex-shrink-0 text-emerald-400" />
-                        <span className="font-mono text-xs text-emerald-400">{r}</span>
-                    </div>
-                ))}
+            <div className="mt-5 flex flex-col gap-4 border-t border-white/[0.06] pt-4 sm:flex-row sm:items-end sm:justify-between">
+                <div className="space-y-2">
+                    {cs.results.map((r) => (
+                        <div key={r} className="flex items-center gap-2.5">
+                            <CheckCircle2 className="h-3.5 w-3.5 flex-shrink-0 text-emerald-400" />
+                            <span className="font-mono text-xs text-emerald-400">{r}</span>
+                        </div>
+                    ))}
+                </div>
+                {cs.link && (
+                    <Link to={cs.link.to}
+                        className="group inline-flex flex-shrink-0 items-center gap-1.5 rounded-lg border border-white/10 px-3.5 py-2 font-mono text-xs text-zinc-200 transition-all hover:border-emerald-400/40 hover:text-emerald-300">
+                        {cs.link.label}
+                        <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </Link>
+                )}
             </div>
         </motion.article>
     );
@@ -125,14 +89,32 @@ const Portfolio: React.FC = () => {
                     </h1>
                     <p className="mt-5 text-lg leading-relaxed text-zinc-400">
                         Every project follows the same arc: find the bottleneck, design the system around it,
-                        then build the tool that makes it permanent. Here are four that shipped.
+                        then build the tool that makes it permanent. {CASE_STUDIES.length} that shipped, newest first.
                     </p>
                 </motion.div>
 
-                <div className="grid gap-5 lg:grid-cols-2">
-                    {caseStudies.map((cs, i) => (
-                        <CaseCard key={cs.title} cs={cs} index={i} />
-                    ))}
+                <div className="space-y-20">
+                    {CASE_STUDY_GROUPS.map((group) => {
+                        const items = CASE_STUDIES.filter((cs) => cs.group === group.id);
+                        return (
+                            <div key={group.id}>
+                                <motion.div
+                                    initial={{ opacity: 0, y: 20 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true, margin: '-60px' }}
+                                    transition={{ duration: 0.6 }}
+                                    className="mb-8 max-w-3xl"
+                                >
+                                    <p className="font-mono text-xs uppercase tracking-[0.25em] text-zinc-500">{group.eyebrow}</p>
+                                    <h2 className="mt-2 font-display text-2xl font-bold text-white md:text-3xl">{group.title}</h2>
+                                    <p className="mt-3 text-base leading-relaxed text-zinc-400">{group.blurb}</p>
+                                </motion.div>
+                                <div className="grid gap-5 lg:grid-cols-2">
+                                    {items.map((cs, i) => <CaseCard key={cs.id} cs={cs} index={i} />)}
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
 
                 <motion.div

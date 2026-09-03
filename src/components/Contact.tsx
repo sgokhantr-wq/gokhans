@@ -1,20 +1,26 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, FileText, Send, CheckCircle2, Linkedin, MapPin } from 'lucide-react';
-
-const fadeUp = (delay: number) => ({
-    initial: { opacity: 0, y: 24 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, delay, ease: 'easeOut' as const }
-});
+import { SITE } from '../content/site';
+import { asset } from '../lib/assets';
+import { fadeUp } from './ui/variants';
 
 const inputCls =
     'w-full rounded-xl border border-white/[0.08] bg-black/30 px-4 py-3 text-sm text-white ' +
     'placeholder:text-zinc-700 transition-all focus:border-emerald-400/50 focus:outline-none focus:ring-1 focus:ring-emerald-400/20';
 
+const TOPICS = ['Job Opportunity', 'ERP / Operations Platform Build', 'ERP Implementation Project', 'Automation Consultation', 'General Inquiry'];
+
+const WHAT_I_BRING = [
+    'Field-service and manufacturing ERP architecture (Frappe/ERPNext, D365 BC)',
+    'Cash-flow, billing and bank-reporting systems that tie out to the cent',
+    'AI agents with guardrails, running in production',
+    'Python data pipelines and integrations (field-service SaaS, QuickBooks, Telegram)',
+];
+
 const Contact: React.FC = () => {
     const [submitted, setSubmitted] = useState(false);
-    const [form, setForm] = useState({ name: '', company: '', email: '', topic: 'Job Opportunity', message: '' });
+    const [form, setForm] = useState({ name: '', company: '', email: '', topic: TOPICS[0], message: '' });
 
     const set = (field: keyof typeof form) =>
         (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
@@ -27,7 +33,7 @@ const Contact: React.FC = () => {
         const body = encodeURIComponent(
             `${form.message}\n\n—\n${form.name}\n${form.company}\n${form.email}`
         );
-        window.location.href = `mailto:gokusahin@gmail.com?subject=${subject}&body=${body}`;
+        window.location.href = `mailto:${SITE.email}?subject=${subject}&body=${body}`;
         setSubmitted(true);
     };
 
@@ -44,33 +50,33 @@ const Contact: React.FC = () => {
                         Ready to <span className="text-emerald-400">contribute</span> from day one
                     </h1>
                     <p className="mt-5 max-w-2xl text-lg leading-relaxed text-zinc-400">
-                        Whether it's production planning, ERP architecture, or building AI tools for
-                        operations — reach out and let's talk.
+                        Whether it's an operations platform, ERP architecture, production planning or AI tools
+                        for the office and the field, reach out and let's talk.
                     </p>
                 </motion.div>
 
                 <div className="grid gap-10 lg:grid-cols-2">
 
                     <motion.div {...fadeUp(0.15)} className="space-y-4">
-                        <a href="mailto:gokusahin@gmail.com"
+                        <a href={`mailto:${SITE.email}`}
                             className="panel panel-hover group flex items-center gap-4 p-4">
                             <div className="flex-shrink-0 rounded-lg border border-emerald-400/20 bg-emerald-400/5 p-2.5">
                                 <Mail size={16} className="text-emerald-400" />
                             </div>
                             <div>
                                 <p className="mb-0.5 font-mono text-xs uppercase tracking-wider text-zinc-600">Email</p>
-                                <p className="text-sm font-medium text-zinc-300 transition-colors group-hover:text-emerald-300">gokusahin@gmail.com</p>
+                                <p className="text-sm font-medium text-zinc-300 transition-colors group-hover:text-emerald-300">{SITE.email}</p>
                             </div>
                         </a>
 
-                        <a href="https://www.linkedin.com/in/gokhan-sahin-417b8a171/" target="_blank" rel="noopener noreferrer"
+                        <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer"
                             className="panel panel-hover group flex items-center gap-4 p-4">
                             <div className="flex-shrink-0 rounded-lg border border-sky-400/20 bg-sky-400/5 p-2.5">
                                 <Linkedin size={16} className="text-sky-400" />
                             </div>
                             <div>
                                 <p className="mb-0.5 font-mono text-xs uppercase tracking-wider text-zinc-600">LinkedIn</p>
-                                <p className="text-sm font-medium text-zinc-300 transition-colors group-hover:text-sky-300">gokhan-sahin-417b8a171</p>
+                                <p className="text-sm font-medium text-zinc-300 transition-colors group-hover:text-sky-300">{SITE.linkedinHandle}</p>
                             </div>
                         </a>
 
@@ -89,7 +95,7 @@ const Contact: React.FC = () => {
                                 <FileText className="text-emerald-400" size={16} />
                                 Resume
                             </h3>
-                            <a href="/resume.pdf" download="Gokhan_Sahin_Resume.pdf"
+                            <a href={asset(SITE.resumeFile)} download={SITE.resumeDownloadName}
                                 className="group flex items-center justify-between rounded-xl border border-white/[0.08] bg-black/30 p-4 transition-all duration-300 hover:border-emerald-400/30 hover:bg-emerald-400/[0.03]">
                                 <div>
                                     <div className="text-sm font-medium text-zinc-200 transition-colors group-hover:text-emerald-300">Download Full CV</div>
@@ -102,12 +108,7 @@ const Contact: React.FC = () => {
                         <div className="panel p-6">
                             <h3 className="mb-4 text-sm font-semibold text-zinc-300">What I bring</h3>
                             <div className="space-y-3">
-                                {[
-                                    'ERP architecture and data migration (D365 BC)',
-                                    'Production planning and MRP system design',
-                                    'Python automation tools and data pipelines',
-                                    'Self-hosted AI agents in production use',
-                                ].map((item) => (
+                                {WHAT_I_BRING.map((item) => (
                                     <div key={item} className="flex items-start gap-3">
                                         <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-emerald-400" />
                                         <span className="text-sm leading-relaxed text-zinc-500">{item}</span>
@@ -164,10 +165,7 @@ const Contact: React.FC = () => {
                                         <label className="text-xs font-semibold uppercase tracking-wider text-zinc-500">Topic</label>
                                         <select value={form.topic} onChange={set('topic')}
                                             className={`${inputCls} appearance-none`}>
-                                            <option>Job Opportunity</option>
-                                            <option>ERP Implementation Project</option>
-                                            <option>Automation Consultation</option>
-                                            <option>General Inquiry</option>
+                                            {TOPICS.map((t) => <option key={t}>{t}</option>)}
                                         </select>
                                     </div>
 

@@ -1,7 +1,9 @@
 # gokhan.sahin — personal website
 
-Personal site of Gokhan Sahin: systems designer & tools builder for manufacturing
-(ERP architecture, production planning, data pipelines, AI automation).
+Personal site of Gokhan Sahin: systems designer & tools builder for manufacturing and
+field-service operations (ERP architecture, planning engines, data pipelines, AI automation).
+
+**Live:** https://sgokhantr-wq.github.io/gokhans/
 
 **Stack:** React 19 · TypeScript · Vite · Tailwind CSS · framer-motion · recharts · three.js
 
@@ -10,22 +12,49 @@ Personal site of Gokhan Sahin: systems designer & tools builder for manufacturin
 | Route | What it is |
 |---|---|
 | `/` | Home — animated terminal, system architecture map, tools bento, stats |
+| `/fieldops` | Platform deep-dive — the 2026 field-service ERP: architecture, 40 modules, integrations, verification, timeline |
+| `/portfolio` | Case studies in two groups: the field-service ERP platform (2026) and earlier manufacturing work |
+| `/centaurus` | Centaurus AI — the ERP's AI layer: capabilities, guardrails, two deployments (three.js) |
 | `/live-demo` | Interactive production-planning simulators (MRP, BOM netting, digital twin) |
-| `/centaurus` | Centaurus AI — self-hosted quote-automation agent showcase (three.js) |
 | `/skills` | Full skill profile: systems design, tool building, operations leadership |
-| `/portfolio` | Case studies: Problem → System → Tool → Result |
 | `/contact` | Contact info + form (opens a prefilled email — no backend needed) |
 
-Heavy pages (`/live-demo`, `/centaurus`) are lazy-loaded so the home page stays light.
+Heavy pages (`/fieldops`, `/live-demo`, `/centaurus`) are lazy-loaded so the home page stays light.
+
+## Where the content lives
+
+All copy and data is in `src/content/` (typed by `src/types.ts`); components only render it.
+
+| File | Drives |
+|---|---|
+| `site.ts` | Name, email, LinkedIn, resume filename, the nav (navbar + mobile menu + footer) |
+| `tools.ts` | Home bento tiles |
+| `stats.ts` | Home stat row, Skills stat pills |
+| `terminal.ts` | The animated terminal script |
+| `stack.ts` | Home marquee |
+| `architecture.ts` | Home architecture map (nodes + edges) |
+| `caseStudies.ts` | Portfolio groups and cards |
+| `fieldops.ts` | Everything on `/fieldops` |
+| `centaurus.ts` | Everything on `/centaurus` |
+| `skills.ts` | Skill sections |
+
+Colours in content are `accent` keys (`emerald` / `sky` / `amber` / `zinc`) resolved by
+`src/components/ui/accents.ts`, so Tailwind always sees the full class names.
 
 ## Development
 
 ```bash
 npm install
-npm run dev       # local dev server
+npm run dev       # local dev server (served under /gokhans/)
+npm run lint
 npm run build     # typecheck + production build to dist/
-npm run preview   # serve the production build locally
+npm run preview   # serve the production build locally at http://localhost:4173/gokhans/
 ```
 
-Routing uses `HashRouter`, so the built `dist/` works on any static host with no
-server-side rewrite rules.
+## Deployment
+
+Every push to `main` runs `.github/workflows/deploy.yml`: lint, build, and publish `dist/`
+to GitHub Pages. `vite.config.ts` sets `base: '/gokhans/'` to match the Pages URL, and
+`src/lib/assets.ts` resolves `public/` files against that base.
+
+Routing uses `HashRouter`, so deep links are `/gokhans/#/route` and no 404 fallback is needed.

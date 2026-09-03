@@ -1,5 +1,58 @@
 import React, { useState, useMemo } from 'react';
-import { XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, BarChart, Bar, Cell, Area, ComposedChart, Line, Legend, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis } from 'recharts';
+import { motion } from 'framer-motion';
+import {
+    XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, BarChart, Bar, Cell, Area,
+    ComposedChart, Line, Legend, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
+} from 'recharts';
+import type { Accent } from '../types';
+import { ACCENTS } from './ui/accents';
+import { CHART, tooltipStyle } from './ui/chartTheme';
+import { fadeUp } from './ui/variants';
+
+/* ────────────────────────── Small UI helpers ────────────────────────── */
+
+const SLIDER_ACCENT: Record<Accent, string> = {
+    emerald: 'accent-emerald-400',
+    sky: 'accent-sky-400',
+    amber: 'accent-amber-400',
+    zinc: 'accent-zinc-500',
+};
+
+const Slider: React.FC<{
+    label: string; display: string; value: number; min: number; max: number; step: number;
+    onChange: (v: number) => void; accent: Accent; hint?: string; compact?: boolean;
+}> = ({ label, display, value, min, max, step, onChange, accent, hint, compact }) => (
+    <label className="block">
+        <div className="mb-2 flex justify-between">
+            <span className={`font-medium text-zinc-300 ${compact ? 'text-sm' : ''}`}>{label}</span>
+            <span className={`font-mono ${compact ? 'text-sm' : ''} ${ACCENTS[accent].text}`}>{display}</span>
+        </div>
+        <input type="range" min={min} max={max} step={step} value={value}
+            onChange={(e) => onChange(Number(e.target.value))}
+            className={`w-full ${SLIDER_ACCENT[accent]}`} />
+        {hint && <p className="mt-1 text-xs text-zinc-600">{hint}</p>}
+    </label>
+);
+
+const Card: React.FC<{ className?: string; children: React.ReactNode }> = ({ className = '', children }) => (
+    <div className={`panel p-6 ${className}`}>{children}</div>
+);
+
+const CardTitle: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+    <h3 className="border-b border-white/[0.06] pb-4 font-display text-lg font-semibold text-white">{children}</h3>
+);
+
+const DemoHeader: React.FC<{ index: string; title: string; children: React.ReactNode }> = ({ index, title, children }) => (
+    <div className="mb-12 max-w-3xl">
+        <span className="eyebrow">{index}</span>
+        <h2 className="mt-4 font-display text-3xl font-bold text-white md:text-4xl">{title}</h2>
+        <p className="mt-4 text-lg leading-relaxed text-zinc-400">{children}</p>
+    </div>
+);
+
+const axisTick = { fill: CHART.tick, fontSize: 12 };
+
+/* ────────────────────────── Page ────────────────────────── */
 
 const ProductionPlanningDemo: React.FC = () => {
     const [demand, setDemand] = useState<number>(1000);
@@ -14,9 +67,9 @@ const ProductionPlanningDemo: React.FC = () => {
     const isShortfall = finalInventory < 0;
 
     const data = [
-        { name: 'Initial Inventory', units: inventory, fill: '#64748b' }, // slate-500
-        { name: 'Planned Production', units: plannedProduction, fill: '#3b82f6' }, // blue-500
-        { name: 'Total Demand', units: demand, fill: '#ef4444' } // red-500
+        { name: 'Initial Inventory', units: inventory, fill: CHART.inventory },
+        { name: 'Planned Production', units: plannedProduction, fill: CHART.capacity },
+        { name: 'Total Demand', units: demand, fill: CHART.demand },
     ];
 
     // --- Material Inventory Simulation ---
@@ -33,13 +86,11 @@ const ProductionPlanningDemo: React.FC = () => {
             // Add realistic variability based on the day (pseudo-random but stable pattern)
             const demandVariation = Math.round(dailyDemand * 0.25 * Math.sin(day * 2) + (day % 3 === 0 ? dailyDemand * 0.15 : -dailyDemand * 0.05));
             const prodVariation = Math.round(dailyProduction * 0.15 * Math.cos(day * 1.5) - (day % 5 === 0 ? dailyProduction * 0.2 : 0));
-            
+
             const actualDemand = Math.max(0, dailyDemand + demandVariation);
             const actualProduction = Math.max(0, dailyProduction + prodVariation);
 
-            // Apply production (receipts)
             currentStock += actualProduction;
-            // Apply demand (issues)
             currentStock -= actualDemand;
 
             let status = 'Optimal';
@@ -53,7 +104,7 @@ const ProductionPlanningDemo: React.FC = () => {
                 max: maxInventory,
                 demand: actualDemand,
                 production: actualProduction,
-                status
+                status,
             });
         }
         return series;
@@ -90,7 +141,7 @@ const ProductionPlanningDemo: React.FC = () => {
             { level: 3, indent: 3, item: 'RM-002', qtyPer: '2', gr: grRM002, oh: onHandRM002 },
         ];
 
-        return items.map(i => {
+        return items.map((i) => {
             const ss = Math.round(i.gr * ssFactor);
             const netReq = Math.max(0, i.gr - i.oh + ss);
             return { ...i, ss, netReq, name: i.item };
@@ -98,13 +149,18 @@ const ProductionPlanningDemo: React.FC = () => {
     }, [bomDemand, safetyStockPct, onHandSA001, onHandSA002, onHandCX001, onHandCZ001, onHandRM001, onHandRM002]);
 
     const totalNetReq = bomCalculations.reduce((sum, item) => sum + item.netReq, 0);
-    const maxNetReq = Math.max(...bomCalculations.map(i => i.netReq));
-    let bomStatus = "All Covered";
+    const maxNetReq = Math.max(...bomCalculations.map((i) => i.netReq));
+    let bomStatus = 'All Covered';
     if (maxNetReq >= 500) {
-        bomStatus = "Critical Shortage";
+        bomStatus = 'Critical Shortage';
     } else if (totalNetReq > 0) {
-        bomStatus = "Partial Shortage";
+        bomStatus = 'Partial Shortage';
     }
+    const bomBadge = bomStatus === 'All Covered'
+        ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-400'
+        : bomStatus === 'Partial Shortage'
+            ? 'border-amber-400/30 bg-amber-400/10 text-amber-400'
+            : 'border-red-400/30 bg-red-400/10 text-red-400';
 
     // ── Demo 4: Digital Twin state ──────────────────────────────────────────
     const [capacityUsed, setCapacityUsed] = useState<number>(75);
@@ -139,572 +195,340 @@ const ProductionPlanningDemo: React.FC = () => {
 
     const twinHealthColor = digitalTwinMetrics.overallHealth >= 80 ? 'text-emerald-400' : digitalTwinMetrics.overallHealth >= 60 ? 'text-amber-400' : 'text-red-400';
     const twinStatusLabel = digitalTwinMetrics.overallHealth >= 80 ? 'Healthy' : digitalTwinMetrics.overallHealth >= 60 ? 'Needs Attention' : 'Critical';
-    const twinStatusBg = digitalTwinMetrics.overallHealth >= 80 ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : digitalTwinMetrics.overallHealth >= 60 ? 'bg-amber-500/10 border-amber-500/30 text-amber-400' : 'bg-red-500/10 border-red-500/30 text-red-400';
+    const twinStatusBg = digitalTwinMetrics.overallHealth >= 80
+        ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-400'
+        : digitalTwinMetrics.overallHealth >= 60
+            ? 'border-amber-400/30 bg-amber-400/10 text-amber-400'
+            : 'border-red-400/30 bg-red-400/10 text-red-400';
 
     return (
-        <div className="container mx-auto px-4 py-12 max-w-7xl">
-            <div className="mb-12 text-center space-y-4">
-                <h1 className="text-4xl md:text-5xl font-mono font-bold text-blue-400">Production Planning 101</h1>
-                <p className="text-xl text-slate-400 max-w-2xl mx-auto">
-                    Production planning is the process of aligning <span className="text-red-400 font-semibold">Demand</span> with available <span className="text-blue-400 font-semibold">Capacity</span> and <span className="text-slate-300 font-semibold">Inventory</span>. Use the interactive controls below to see how changes affect your production strategy.
-                </p>
-            </div>
+        <div className="relative">
+            <div className="grid-bg pointer-events-none absolute inset-0 h-[600px]" />
+            <div className="pointer-events-none absolute left-1/2 top-0 h-[300px] w-[700px] -translate-x-1/2 rounded-full bg-sky-500/[0.04] blur-3xl" />
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* Controls Area */}
-                {/* DEMO 1: Supply vs Demand Overview */}
-                <div className="lg:col-span-1 border border-slate-800 bg-slate-900 rounded-xl p-6 space-y-8">
-                    <h2 className="text-xl font-mono font-bold text-white border-b border-slate-800 pb-4">1. Weekly Balance</h2>
-                    
-                    <div className="space-y-4">
-                        <label className="block">
-                            <div className="flex justify-between mb-2">
-                                <span className="text-slate-300 font-medium">Weekly Demand</span>
-                                <span className="text-red-400 font-mono">{demand} units</span>
-                            </div>
-                            <input 
-                                type="range" 
-                                min="0" max="2000" step="50"
-                                value={demand} 
-                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDemand(Number(e.target.value))}
-                                className="w-full accent-red-500"
-                            />
-                            <p className="text-xs text-slate-500 mt-1">Expected customer orders.</p>
-                        </label>
-                    </div>
-
-                    <div className="space-y-4">
-                        <label className="block">
-                            <div className="flex justify-between mb-2">
-                                <span className="text-slate-300 font-medium">Production Capacity</span>
-                                <span className="text-blue-400 font-mono">{capacity} units</span>
-                            </div>
-                            <input 
-                                type="range" 
-                                min="0" max="2000" step="50"
-                                value={capacity} 
-                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCapacity(Number(e.target.value))}
-                                className="w-full accent-blue-500"
-                            />
-                            <p className="text-xs text-slate-500 mt-1">Maximum units that can be built per week.</p>
-                        </label>
-                    </div>
-
-                    <div className="space-y-4">
-                        <label className="block">
-                            <div className="flex justify-between mb-2">
-                                <span className="text-slate-300 font-medium">Current Inventory</span>
-                                <span className="text-slate-300 font-mono">{inventory} units</span>
-                            </div>
-                            <input 
-                                type="range" 
-                                min="0" max="1000" step="50"
-                                value={inventory} 
-                                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setInventory(Number(e.target.value))}
-                                className="w-full accent-slate-500"
-                            />
-                            <p className="text-xs text-slate-500 mt-1">Stock already available in the warehouse.</p>
-                        </label>
-                    </div>
-                </div>
-
-                {/* Dashboard & Explanations Area */}
-                <div className="lg:col-span-2 space-y-6">
-                    {/* Key Metrics */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div className="border border-slate-800 bg-slate-900 rounded-xl p-4 text-center relative overflow-hidden group">
-                            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                            <p className="text-slate-400 text-sm mb-1">Planned Production</p>
-                            <p className="text-3xl font-mono font-bold text-blue-400">{plannedProduction}</p>
-                        </div>
-                        <div className="border border-slate-800 bg-slate-900 rounded-xl p-4 text-center relative overflow-hidden group">
-                            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                            <p className="text-slate-400 text-sm mb-1">Capacity Utilization</p>
-                            <p className="text-3xl font-mono font-bold text-blue-400">{capacityUtilization.toFixed(1)}%</p>
-                        </div>
-                        <div className={`border rounded-xl p-4 text-center relative overflow-hidden group ${isShortfall ? 'border-red-900 bg-red-950/30' : 'border-slate-800 bg-slate-900'}`}>
-                            <div className={`absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-100 transition-opacity ${isShortfall ? 'from-red-500/10' : 'from-emerald-500/10'} to-transparent`}></div>
-                            <p className={`${isShortfall ? 'text-red-400' : 'text-slate-400'} text-sm mb-1`}>End of Week Status</p>
-                            <p className={`text-2xl font-mono font-bold ${isShortfall ? 'text-red-400' : 'text-emerald-400'}`}>
-                                {isShortfall ? `Shortfall: ${Math.abs(finalInventory)}` : `Surplus: ${finalInventory}`}
-                            </p>
-                        </div>
-                    </div>
-
-                    {/* Chart Area */}
-                    <div className="border border-slate-800 bg-slate-900 rounded-xl p-6 h-80 flex flex-col">
-                        <h3 className="text-lg font-mono text-white mb-4">Supply vs. Demand Overview</h3>
-                        <div className="flex-grow">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <BarChart data={data} layout="vertical" margin={{ top: 5, right: 30, left: 40, bottom: 5 }}>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
-                                    <XAxis type="number" stroke="#64748b" />
-                                    <YAxis dataKey="name" type="category" stroke="#94a3b8" width={120} tick={{fill: '#94a3b8'}} />
-                                    <RechartsTooltip 
-                                        contentStyle={{ backgroundColor: '#0f172a', borderColor: '#1e293b', color: '#f8fafc' }}
-                                        itemStyle={{ color: '#f8fafc' }}
-                                        cursor={{fill: '#1e293b'}}
-                                    />
-                                    <Bar dataKey="units" radius={[0, 4, 4, 0]}>
-                                        {data.map((entry, index) => (
-                                            <Cell key={`cell-${index}`} fill={entry.fill} />
-                                        ))}
-                                    </Bar>
-                                </BarChart>
-                            </ResponsiveContainer>
-                        </div>
-                    </div>
-
-                    {/* Explanatory Text */}
-                    <div className="border border-slate-800 bg-slate-900 rounded-xl p-6 relative overflow-hidden group">
-                         <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-bl-full transition-transform group-hover:scale-110"></div>
-                         <h3 className="text-xl font-mono font-bold text-white mb-3">How it works</h3>
-                         <div className="space-y-3 text-slate-300 text-sm leading-relaxed relative z-10">
-                            <p>
-                                When you plan production, you look at your <strong>Demand</strong> ({demand} units) and subtract what you already have in <strong>Inventory</strong> ({inventory} units) to find your total required units ({totalRequired} units).
-                            </p>
-                            <p>
-                                Then, you compare this requirement to your <strong>Production Capacity</strong> ({capacity} units). {
-                                    plannedProduction === capacity && capacity < totalRequired 
-                                    ? <span className="text-red-400">Since capacity is lower than requirements, you max out capacity at {plannedProduction} units, causing a shortfall.</span>
-                                    : <span className="text-blue-400">Since capacity is sufficient, you only produce what you need: {plannedProduction} units.</span>
-                                }
-                            </p>
-                            <p>
-                                The goal is to perfectly balance these three elements to avoid stockouts (running out of product) and minimize excess inventory (tying up cash).
-                            </p>
-                         </div>
-                    </div>
-                </div>
-            </div>
-
-            {/* --- DEMO 2: Inventory Projection --- */}
-            <div className="mt-16 border-t border-slate-800 pt-16">
-                <div className="mb-12 text-center space-y-4">
-                    <h2 className="text-3xl md:text-4xl font-mono font-bold text-blue-400">2. Material Inventory Projection</h2>
-                    <p className="text-lg text-slate-400 max-w-2xl mx-auto">
-                        Track a specific part number over time. Keep stock levels between the <span className="text-red-400 font-semibold">Min (Safety Stock)</span> and <span className="text-emerald-400 font-semibold">Max (Storage Limit)</span> thresholds.
+            <div className="container relative z-10 mx-auto max-w-7xl px-4 py-16">
+                <motion.div {...fadeUp(0)} className="mb-14 max-w-3xl">
+                    <span className="eyebrow">Live Demo · Planning Engine Simulator</span>
+                    <h1 className="mt-4 font-display text-4xl font-bold leading-tight tracking-tight text-white md:text-5xl">
+                        Production Planning 101
+                    </h1>
+                    <p className="mt-5 text-lg leading-relaxed text-zinc-400">
+                        Production planning aligns <span className="font-semibold text-amber-400">demand</span> with available{' '}
+                        <span className="font-semibold text-sky-400">capacity</span> and{' '}
+                        <span className="font-semibold text-zinc-200">inventory</span>. Drive the controls and watch the
+                        plan respond. The same arithmetic runs inside the capacity engine on the platform page, at a far larger scale.
                     </p>
-                </div>
+                </motion.div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-                    {/* Controls */}
-                    <div className="lg:col-span-1 space-y-6">
-                        <div className="border border-slate-800 bg-slate-900 rounded-xl p-6 space-y-6">
-                            <h3 className="text-xl font-mono font-bold text-white border-b border-slate-800 pb-4">Daily Rates</h3>
-                            
-                            <label className="block">
-                                <div className="flex justify-between mb-2">
-                                    <span className="text-slate-300 font-medium">Avg Daily Demand</span>
-                                    <span className="text-red-400 font-mono">{dailyDemand}</span>
+                {/* ── DEMO 1: Weekly balance ── */}
+                <section>
+                    <DemoHeader index="01 · Weekly Balance" title="Supply vs. demand in one week">
+                        The simplest plan: net demand against stock, then cap it at capacity.
+                    </DemoHeader>
+                    <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+                        <Card className="space-y-8 lg:col-span-1">
+                            <CardTitle>Inputs</CardTitle>
+                            <Slider label="Weekly Demand" display={`${demand} units`} value={demand} min={0} max={2000} step={50}
+                                onChange={setDemand} accent="amber" hint="Expected customer orders." />
+                            <Slider label="Production Capacity" display={`${capacity} units`} value={capacity} min={0} max={2000} step={50}
+                                onChange={setCapacity} accent="sky" hint="Maximum units that can be built per week." />
+                            <Slider label="Current Inventory" display={`${inventory} units`} value={inventory} min={0} max={1000} step={50}
+                                onChange={setInventory} accent="zinc" hint="Stock already available in the warehouse." />
+                        </Card>
+
+                        <div className="space-y-6 lg:col-span-2">
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                                <div className="panel p-4 text-center">
+                                    <p className="mb-1 text-sm text-zinc-500">Planned Production</p>
+                                    <p className="font-mono text-3xl font-bold text-sky-400">{plannedProduction}</p>
                                 </div>
-                                <input 
-                                    type="range" min="50" max="300" step="10"
-                                    value={dailyDemand} 
-                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDailyDemand(Number(e.target.value))}
-                                    className="w-full accent-red-500"
-                                />
-                                <p className="text-xs text-slate-500 mt-1">Baseline consumed per day (± variability applied)</p>
-                            </label>
-
-                            <label className="block">
-                                <div className="flex justify-between mb-2">
-                                    <span className="text-slate-300 font-medium">Avg Daily Production</span>
-                                    <span className="text-blue-400 font-mono">{dailyProduction}</span>
+                                <div className="panel p-4 text-center">
+                                    <p className="mb-1 text-sm text-zinc-500">Capacity Utilization</p>
+                                    <p className="font-mono text-3xl font-bold text-sky-400">{capacityUtilization.toFixed(1)}%</p>
                                 </div>
-                                <input 
-                                    type="range" min="50" max="300" step="10"
-                                    value={dailyProduction} 
-                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setDailyProduction(Number(e.target.value))}
-                                    className="w-full accent-blue-500"
-                                />
-                                <p className="text-xs text-slate-500 mt-1">Baseline built per day (± variability applied)</p>
-                            </label>
-                        </div>
-
-                        <div className="border border-slate-800 bg-slate-900 rounded-xl p-6 space-y-6">
-                            <h3 className="text-xl font-mono font-bold text-white border-b border-slate-800 pb-4">Policy Limits</h3>
-                            
-                            <label className="block">
-                                <div className="flex justify-between mb-2">
-                                    <span className="text-slate-300 font-medium">Min Inventory</span>
-                                    <span className="text-red-400 font-mono">{minInventory}</span>
+                                <div className={`panel p-4 text-center ${isShortfall ? 'border-red-400/30 bg-red-400/5' : ''}`}>
+                                    <p className={`mb-1 text-sm ${isShortfall ? 'text-red-400' : 'text-zinc-500'}`}>End of Week Status</p>
+                                    <p className={`font-mono text-2xl font-bold ${isShortfall ? 'text-red-400' : 'text-emerald-400'}`}>
+                                        {isShortfall ? `Shortfall: ${Math.abs(finalInventory)}` : `Surplus: ${finalInventory}`}
+                                    </p>
                                 </div>
-                                <input 
-                                    type="range" min="50" max="500" step="50"
-                                    value={minInventory} 
-                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMinInventory(Number(e.target.value))}
-                                    className="w-full accent-red-500"
-                                />
-                                <p className="text-xs text-slate-500 mt-1">Safety stock threshold</p>
-                            </label>
+                            </div>
 
-                            <label className="block">
-                                <div className="flex justify-between mb-2">
-                                    <span className="text-slate-300 font-medium">Max Inventory</span>
-                                    <span className="text-emerald-400 font-mono">{maxInventory}</span>
+                            <Card className="flex h-80 flex-col">
+                                <h3 className="mb-4 font-display text-base font-semibold text-white">Supply vs. Demand Overview</h3>
+                                <div className="flex-grow">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <BarChart data={data} layout="vertical" margin={{ top: 5, right: 30, left: 40, bottom: 5 }}>
+                                            <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} horizontal={false} />
+                                            <XAxis type="number" stroke={CHART.axis} tick={axisTick} />
+                                            <YAxis dataKey="name" type="category" stroke={CHART.axis} width={120} tick={axisTick} />
+                                            <RechartsTooltip contentStyle={tooltipStyle} itemStyle={{ color: CHART.tooltipText }} cursor={{ fill: '#ffffff08' }} />
+                                            <Bar dataKey="units" radius={[0, 4, 4, 0]}>
+                                                {data.map((entry, index) => (
+                                                    <Cell key={`cell-${index}`} fill={entry.fill} />
+                                                ))}
+                                            </Bar>
+                                        </BarChart>
+                                    </ResponsiveContainer>
                                 </div>
-                                <input 
-                                    type="range" min="300" max="1500" step="50"
-                                    value={maxInventory} 
-                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setMaxInventory(Number(e.target.value))}
-                                    className="w-full accent-emerald-500"
-                                />
-                                <p className="text-xs text-slate-500 mt-1">Max storage capacity</p>
-                            </label>
-                        </div>
-                    </div>
+                            </Card>
 
-                    {/* Chart */}
-                    <div className="lg:col-span-3 border border-slate-800 bg-slate-900 rounded-xl p-6 h-[500px] flex flex-col">
-                        <div className="mb-4">
-                            <h3 className="text-lg font-mono text-white">14-Day Forward Projection</h3>
-                            <p className="text-sm text-slate-400">Starting Stock: {startingStock} units</p>
-                        </div>
-                        <div className="flex-grow">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <ComposedChart data={timeSeriesData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                                    <XAxis dataKey="day" stroke="#64748b" tick={{fill: '#94a3b8', fontSize: 12}} />
-                                    <YAxis stroke="#64748b" tick={{fill: '#94a3b8'}} />
-                                    <RechartsTooltip 
-                                        contentStyle={{ backgroundColor: '#0f172a', borderColor: '#1e293b', color: '#f8fafc' }}
-                                        labelStyle={{ color: '#cbd5e1' }}
-                                    />
-                                    <Legend wrapperStyle={{ paddingTop: '20px' }} />
-                                    
-                                    {/* Min/Max Bands */}
-                                    <Area type="step" dataKey="max" fill="none" stroke="#10b981" strokeDasharray="5 5" fillOpacity={0} name="Max Limit" />
-                                    <Area type="step" dataKey="min" fill="none" stroke="#ef4444" strokeDasharray="5 5" fillOpacity={0} name="Min Limit (Safety Stock)" />
-                                    
-                                    {/* Demand Bars */}
-                                    <Bar dataKey="demand" barSize={20} fill="#3b82f6" opacity={0.3} name="Daily Demand" radius={[2, 2, 0, 0]} />
-                                    
-                                    {/* Actual Inventory Line */}
-                                    <Line 
-                                        type="monotone" 
-                                        dataKey="inventory" 
-                                        stroke="#3b82f6" 
-                                        strokeWidth={3}
-                                        dot={{ r: 4, fill: '#0f172a', stroke: '#3b82f6', strokeWidth: 2 }} 
-                                        activeDot={{ r: 6, fill: '#3b82f6' }}
-                                        name="Projected Inventory" 
-                                    />
-                                </ComposedChart>
-                            </ResponsiveContainer>
+                            <Card>
+                                <h3 className="mb-3 font-display text-lg font-semibold text-white">How it works</h3>
+                                <div className="space-y-3 text-sm leading-relaxed text-zinc-400">
+                                    <p>
+                                        Take <strong className="text-zinc-200">demand</strong> ({demand} units) and subtract what is already in{' '}
+                                        <strong className="text-zinc-200">inventory</strong> ({inventory} units) to find the total required ({totalRequired} units).
+                                    </p>
+                                    <p>
+                                        Then compare that requirement to <strong className="text-zinc-200">capacity</strong> ({capacity} units).{' '}
+                                        {plannedProduction === capacity && capacity < totalRequired
+                                            ? <span className="text-red-400">Capacity is lower than the requirement, so production maxes out at {plannedProduction} units and the week ends short.</span>
+                                            : <span className="text-sky-400">Capacity is sufficient, so you only build what you need: {plannedProduction} units.</span>}
+                                    </p>
+                                    <p>
+                                        The goal is to balance the three so you neither run out of product nor tie up cash in excess stock.
+                                    </p>
+                                </div>
+                            </Card>
                         </div>
                     </div>
-                </div>
-            </div>
+                </section>
 
-            {/* --- DEMO 3: Multi-Level BOM Demand Netting --- */}
-            <div className="mt-16 border-t border-slate-800 pt-16 mb-12">
-                <div className="mb-12 text-center space-y-4">
-                    <h2 className="text-3xl md:text-4xl font-mono font-bold text-blue-400">3. Multi-Level BOM Demand Netting</h2>
-                    <p className="text-lg text-slate-400 max-w-2xl mx-auto">
-                        Simulate MRP-style demand netting across BOM levels. Explode <span className="text-red-400 font-semibold">Gross Requirements</span> down to components and calculate <span className="text-blue-400 font-semibold">Net Requirements</span> based on inventory.
-                    </p>
-                </div>
+                {/* ── DEMO 2: Inventory projection ── */}
+                <section className="mt-16 border-t border-white/[0.06] pt-16">
+                    <DemoHeader index="02 · Material Inventory Projection" title="Fourteen days of one part number">
+                        Keep stock between the <span className="font-semibold text-amber-400">minimum (safety stock)</span> and the{' '}
+                        <span className="font-semibold text-emerald-400">maximum (storage limit)</span> while daily demand and output wobble.
+                    </DemoHeader>
 
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-                    {/* Controls */}
-                    <div className="lg:col-span-1 space-y-6">
-                        <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6 space-y-6">
-                            <h3 className="text-xl font-mono font-bold text-white border-b border-slate-700 pb-4">Demand & Buffer</h3>
-                            
-                            <label className="block">
-                                <div className="flex justify-between mb-2">
-                                    <span className="text-slate-300 font-medium text-sm">FG-001 Demand</span>
-                                    <span className="text-red-400 font-mono text-sm">{bomDemand}</span>
-                                </div>
-                                <input 
-                                    type="range" min="0" max="500" step="10"
-                                    value={bomDemand} 
-                                    onChange={(e) => setBomDemand(Number(e.target.value))}
-                                    className="w-full accent-red-500"
-                                />
-                            </label>
-
-                            <label className="block">
-                                <div className="flex justify-between mb-2">
-                                    <span className="text-slate-300 font-medium text-sm">Safety Stock %</span>
-                                    <span className="text-blue-400 font-mono text-sm">{safetyStockPct}%</span>
-                                </div>
-                                <input 
-                                    type="range" min="0" max="50" step="5"
-                                    value={safetyStockPct} 
-                                    onChange={(e) => setSafetyStockPct(Number(e.target.value))}
-                                    className="w-full accent-blue-500"
-                                />
-                            </label>
+                    <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
+                        <div className="space-y-6 lg:col-span-1">
+                            <Card className="space-y-6">
+                                <CardTitle>Daily Rates</CardTitle>
+                                <Slider label="Avg Daily Demand" display={`${dailyDemand}`} value={dailyDemand} min={50} max={300} step={10}
+                                    onChange={setDailyDemand} accent="amber" hint="Baseline consumed per day (± variability applied)" />
+                                <Slider label="Avg Daily Production" display={`${dailyProduction}`} value={dailyProduction} min={50} max={300} step={10}
+                                    onChange={setDailyProduction} accent="sky" hint="Baseline built per day (± variability applied)" />
+                            </Card>
+                            <Card className="space-y-6">
+                                <CardTitle>Policy Limits</CardTitle>
+                                <Slider label="Min Inventory" display={`${minInventory}`} value={minInventory} min={50} max={500} step={50}
+                                    onChange={setMinInventory} accent="amber" hint="Safety stock threshold" />
+                                <Slider label="Max Inventory" display={`${maxInventory}`} value={maxInventory} min={300} max={1500} step={50}
+                                    onChange={setMaxInventory} accent="emerald" hint="Max storage capacity" />
+                            </Card>
                         </div>
 
-                        <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6 space-y-6">
-                            <h3 className="text-xl font-mono font-bold text-white border-b border-slate-700 pb-4">On-Hand Inventory</h3>
-                            
-                            {[
-                                { label: 'SA-001', val: onHandSA001, set: setOnHandSA001 },
-                                { label: 'SA-002', val: onHandSA002, set: setOnHandSA002 },
-                                { label: 'CX-001', val: onHandCX001, set: setOnHandCX001 },
-                                { label: 'CZ-001', val: onHandCZ001, set: setOnHandCZ001 },
-                                { label: 'RM-001', val: onHandRM001, set: setOnHandRM001 },
-                                { label: 'RM-002', val: onHandRM002, set: setOnHandRM002 }
-                            ].map((ctrl) => (
-                                <label key={ctrl.label} className="block">
-                                    <div className="flex justify-between mb-1">
-                                        <span className="text-slate-300 text-sm">{ctrl.label}</span>
-                                        <span className="text-slate-400 font-mono text-sm">{ctrl.val}</span>
-                                    </div>
-                                    <input 
-                                        type="range" min="0" max="500" step="10"
-                                        value={ctrl.val} 
-                                        onChange={(e) => ctrl.set(Number(e.target.value))}
-                                        className="w-full h-1 accent-slate-500"
-                                    />
-                                </label>
-                            ))}
-                        </div>
+                        <Card className="flex h-[500px] flex-col lg:col-span-3">
+                            <div className="mb-4">
+                                <h3 className="font-display text-base font-semibold text-white">14-Day Forward Projection</h3>
+                                <p className="text-sm text-zinc-500">Starting stock: {startingStock} units</p>
+                            </div>
+                            <div className="flex-grow">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <ComposedChart data={timeSeriesData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                                        <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} />
+                                        <XAxis dataKey="day" stroke={CHART.axis} tick={axisTick} />
+                                        <YAxis stroke={CHART.axis} tick={axisTick} />
+                                        <RechartsTooltip contentStyle={tooltipStyle} labelStyle={{ color: CHART.tooltipLabel }} />
+                                        <Legend wrapperStyle={{ paddingTop: '20px', fontSize: 12 }} />
+                                        <Area type="step" dataKey="max" fill="none" stroke={CHART.emerald} strokeDasharray="5 5" fillOpacity={0} name="Max Limit" />
+                                        <Area type="step" dataKey="min" fill="none" stroke={CHART.amber} strokeDasharray="5 5" fillOpacity={0} name="Min Limit (Safety Stock)" />
+                                        <Bar dataKey="demand" barSize={20} fill={CHART.sky} opacity={0.3} name="Daily Demand" radius={[2, 2, 0, 0]} />
+                                        <Line type="monotone" dataKey="inventory" stroke={CHART.sky} strokeWidth={3}
+                                            dot={{ r: 4, fill: CHART.tooltipBg, stroke: CHART.sky, strokeWidth: 2 }}
+                                            activeDot={{ r: 6, fill: CHART.sky }} name="Projected Inventory" />
+                                    </ComposedChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </Card>
                     </div>
+                </section>
 
-                    {/* Output */}
-                    <div className="lg:col-span-3 space-y-6">
-                        {/* BOM Table */}
-                        <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6">
-                            <h3 className="text-lg font-mono text-white mb-4">BOM Explosion & Netting</h3>
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-left border-collapse whitespace-nowrap">
-                                    <thead>
-                                        <tr className="bg-slate-700/50 text-slate-300 text-sm">
-                                            <th className="p-3 border-b border-slate-700">Level</th>
-                                            <th className="p-3 border-b border-slate-700">Item</th>
-                                            <th className="p-3 border-b border-slate-700 text-center">Qty / Parent</th>
-                                            <th className="p-3 border-b border-slate-700 text-right">Gross Req</th>
-                                            <th className="p-3 border-b border-slate-700 text-right">On-Hand</th>
-                                            <th className="p-3 border-b border-slate-700 text-right">Safety Stock</th>
-                                            <th className="p-3 border-b border-slate-700 text-right">Net Req</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {bomCalculations.map((row, idx) => (
-                                            <tr key={idx} className={`${idx % 2 === 0 ? 'bg-slate-800/30' : 'bg-transparent'} hover:bg-slate-700/30 transition-colors`}>
-                                                <td className="p-3 border-b border-slate-800 text-slate-400">{row.level}</td>
-                                                <td className="p-3 border-b border-slate-800 text-slate-200">
-                                                    <span style={{ marginLeft: `${row.indent * 1.5}rem` }}>
-                                                        {row.indent > 0 && <span className="text-slate-600 mr-2">└─</span>}
-                                                        {row.item}
-                                                    </span>
-                                                </td>
-                                                <td className="p-3 border-b border-slate-800 text-center text-slate-400 font-mono">{row.qtyPer}</td>
-                                                <td className="p-3 border-b border-slate-800 text-right font-mono text-slate-300">{row.gr}</td>
-                                                <td className="p-3 border-b border-slate-800 text-right font-mono text-slate-400">{row.oh}</td>
-                                                <td className="p-3 border-b border-slate-800 text-right font-mono text-slate-400">{row.ss}</td>
-                                                <td className={`p-3 border-b border-slate-800 text-right font-mono font-bold ${
-                                                    row.netReq === 0 ? 'text-emerald-400' :
-                                                    row.netReq < 50 ? 'text-amber-400' : 'text-red-400'
-                                                }`}>
-                                                    {row.netReq}
-                                                </td>
+                {/* ── DEMO 3: BOM netting ── */}
+                <section className="mt-16 border-t border-white/[0.06] pt-16">
+                    <DemoHeader index="03 · Multi-Level BOM Demand Netting" title="Explode, net, and find the shortage">
+                        MRP-style netting across BOM levels: explode <span className="font-semibold text-amber-400">gross requirements</span> down
+                        to components and compute <span className="font-semibold text-sky-400">net requirements</span> against on-hand stock.
+                    </DemoHeader>
+
+                    <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
+                        <div className="space-y-6 lg:col-span-1">
+                            <Card className="space-y-6">
+                                <CardTitle>Demand & Buffer</CardTitle>
+                                <Slider compact label="FG-001 Demand" display={`${bomDemand}`} value={bomDemand} min={0} max={500} step={10}
+                                    onChange={setBomDemand} accent="amber" />
+                                <Slider compact label="Safety Stock %" display={`${safetyStockPct}%`} value={safetyStockPct} min={0} max={50} step={5}
+                                    onChange={setSafetyStockPct} accent="sky" />
+                            </Card>
+                            <Card className="space-y-5">
+                                <CardTitle>On-Hand Inventory</CardTitle>
+                                {[
+                                    { label: 'SA-001', val: onHandSA001, set: setOnHandSA001 },
+                                    { label: 'SA-002', val: onHandSA002, set: setOnHandSA002 },
+                                    { label: 'CX-001', val: onHandCX001, set: setOnHandCX001 },
+                                    { label: 'CZ-001', val: onHandCZ001, set: setOnHandCZ001 },
+                                    { label: 'RM-001', val: onHandRM001, set: setOnHandRM001 },
+                                    { label: 'RM-002', val: onHandRM002, set: setOnHandRM002 },
+                                ].map((ctrl) => (
+                                    <Slider key={ctrl.label} compact label={ctrl.label} display={`${ctrl.val}`} value={ctrl.val}
+                                        min={0} max={500} step={10} onChange={ctrl.set} accent="zinc" />
+                                ))}
+                            </Card>
+                        </div>
+
+                        <div className="space-y-6 lg:col-span-3">
+                            <Card>
+                                <h3 className="mb-4 font-display text-base font-semibold text-white">BOM Explosion & Netting</h3>
+                                <div className="overflow-x-auto">
+                                    <table className="w-full whitespace-nowrap border-collapse text-left">
+                                        <thead>
+                                            <tr className="bg-white/[0.03] text-sm text-zinc-300">
+                                                <th className="border-b border-white/[0.06] p-3">Level</th>
+                                                <th className="border-b border-white/[0.06] p-3">Item</th>
+                                                <th className="border-b border-white/[0.06] p-3 text-center">Qty / Parent</th>
+                                                <th className="border-b border-white/[0.06] p-3 text-right">Gross Req</th>
+                                                <th className="border-b border-white/[0.06] p-3 text-right">On-Hand</th>
+                                                <th className="border-b border-white/[0.06] p-3 text-right">Safety Stock</th>
+                                                <th className="border-b border-white/[0.06] p-3 text-right">Net Req</th>
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                            
-                            <div className="mt-4 pt-4 border-t border-slate-700 flex justify-between items-center">
-                                <span className="text-slate-400 text-sm">Overall Status</span>
-                                <div className="flex items-center space-x-4">
-                                    <span className="text-slate-300 text-sm">Total Net Requirements: <span className="font-mono text-base">{totalNetReq}</span></span>
-                                    <span className={`px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider ${
-                                        bomStatus === "All Covered" ? "bg-emerald-900/50 text-emerald-400 border border-emerald-800" :
-                                        bomStatus === "Partial Shortage" ? "bg-amber-900/50 text-amber-400 border border-amber-800" :
-                                        "bg-red-900/50 text-red-400 border border-red-800"
-                                    }`}>
-                                        {bomStatus}
+                                        </thead>
+                                        <tbody>
+                                            {bomCalculations.map((row, idx) => (
+                                                <tr key={idx} className={`${idx % 2 === 0 ? 'bg-white/[0.02]' : 'bg-transparent'} transition-colors hover:bg-white/[0.04]`}>
+                                                    <td className="border-b border-white/[0.06] p-3 text-zinc-500">{row.level}</td>
+                                                    <td className="border-b border-white/[0.06] p-3 text-zinc-200">
+                                                        <span style={{ marginLeft: `${row.indent * 1.5}rem` }}>
+                                                            {row.indent > 0 && <span className="mr-2 text-zinc-600">└─</span>}
+                                                            {row.item}
+                                                        </span>
+                                                    </td>
+                                                    <td className="border-b border-white/[0.06] p-3 text-center font-mono text-zinc-500">{row.qtyPer}</td>
+                                                    <td className="border-b border-white/[0.06] p-3 text-right font-mono text-zinc-300">{row.gr}</td>
+                                                    <td className="border-b border-white/[0.06] p-3 text-right font-mono text-zinc-500">{row.oh}</td>
+                                                    <td className="border-b border-white/[0.06] p-3 text-right font-mono text-zinc-500">{row.ss}</td>
+                                                    <td className={`border-b border-white/[0.06] p-3 text-right font-mono font-bold ${
+                                                        row.netReq === 0 ? 'text-emerald-400' : row.netReq < 50 ? 'text-amber-400' : 'text-red-400'
+                                                    }`}>
+                                                        {row.netReq}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-4">
+                                    <span className="text-sm text-zinc-500">Overall Status</span>
+                                    <div className="flex items-center gap-4">
+                                        <span className="text-sm text-zinc-400">Total Net Requirements: <span className="font-mono text-base text-zinc-200">{totalNetReq}</span></span>
+                                        <span className={`rounded-full border px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider ${bomBadge}`}>
+                                            {bomStatus}
+                                        </span>
+                                    </div>
+                                </div>
+                            </Card>
+
+                            <Card className="flex h-80 flex-col">
+                                <h3 className="mb-4 font-display text-base font-semibold text-white">Requirements Chart</h3>
+                                <div className="flex-grow">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <BarChart data={bomCalculations} margin={{ top: 5, right: 30, left: 0, bottom: 5 }}>
+                                            <CartesianGrid strokeDasharray="3 3" stroke={CHART.grid} vertical={false} />
+                                            <XAxis dataKey="name" stroke={CHART.axis} tick={axisTick} />
+                                            <YAxis stroke={CHART.axis} tick={axisTick} />
+                                            <RechartsTooltip contentStyle={tooltipStyle} itemStyle={{ color: CHART.tooltipText }} cursor={{ fill: '#ffffff08' }} />
+                                            <Legend wrapperStyle={{ fontSize: 12 }} />
+                                            <Bar dataKey="gr" name="Gross Req" fill={CHART.zinc} radius={[4, 4, 0, 0]} />
+                                            <Bar dataKey="netReq" name="Net Req" fill={CHART.sky} radius={[4, 4, 0, 0]} />
+                                        </BarChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            </Card>
+                        </div>
+                    </div>
+                </section>
+
+                {/* ── DEMO 4: Digital twin ── */}
+                <section className="mt-16 border-t border-white/[0.06] pt-16">
+                    <DemoHeader index="04 · Digital Twin Simulator" title="Seven dials, one performance profile">
+                        Set the operational parameters and the equations compute the company's{' '}
+                        <span className="font-semibold text-sky-400">performance profile</span> in real time, so management sees
+                        the whole picture before deciding.
+                    </DemoHeader>
+
+                    <div className="grid grid-cols-1 gap-8 lg:grid-cols-4">
+                        <div className="space-y-6 lg:col-span-1">
+                            <Card className="space-y-6">
+                                <CardTitle>Operations</CardTitle>
+                                <Slider compact label="Capacity Utilization" display={`${capacityUsed}%`} value={capacityUsed} min={0} max={100} step={1}
+                                    onChange={setCapacityUsed} accent="sky" hint="% of total plant capacity in use" />
+                                <Slider compact label="Labor Efficiency" display={`${laborEfficiency}%`} value={laborEfficiency} min={0} max={100} step={1}
+                                    onChange={setLaborEfficiency} accent="sky" hint="Actual vs standard labor hours" />
+                                <Slider compact label="Defect / Scrap Rate" display={`${defectRate}%`} value={defectRate} min={0} max={20} step={1}
+                                    onChange={setDefectRate} accent="amber" hint="% of output rejected or scrapped" />
+                                <Slider compact label="Production Floor Headcount" display={`${headcount} workers`} value={headcount} min={10} max={200} step={5}
+                                    onChange={setHeadcount} accent="sky" hint="Active workers on the production floor" />
+                            </Card>
+                            <Card className="space-y-6">
+                                <CardTitle>Commercial</CardTitle>
+                                <Slider compact label="Customer On-Time Delivery" display={`${onTimeDelivery}%`} value={onTimeDelivery} min={0} max={100} step={1}
+                                    onChange={setOnTimeDelivery} accent="emerald" hint="Orders delivered on or before due date" />
+                                <Slider compact label="Supplier On-Time Delivery" display={`${supplierOTD}%`} value={supplierOTD} min={0} max={100} step={1}
+                                    onChange={setSupplierOTD} accent="amber" hint="Inbound materials received on schedule" />
+                                <Slider compact label="Material Cost Ratio" display={`${materialCostRatio}%`} value={materialCostRatio} min={10} max={70} step={1}
+                                    onChange={setMaterialCostRatio} accent="amber" hint="Material cost as % of revenue" />
+                            </Card>
+                        </div>
+
+                        <div className="space-y-6 lg:col-span-3">
+                            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                                <div className="panel p-5 text-center">
+                                    <p className="mb-2 font-mono text-xs text-zinc-500">OEE</p>
+                                    <p className="font-mono text-3xl font-bold text-sky-400">{digitalTwinMetrics.oee}%</p>
+                                    <p className="mt-1 text-xs text-zinc-600">Availability × Performance × Quality</p>
+                                </div>
+                                <div className="panel p-5 text-center">
+                                    <p className="mb-2 font-mono text-xs text-zinc-500">Supplier OTD</p>
+                                    <p className="font-mono text-3xl font-bold text-amber-400">{digitalTwinMetrics.supplierScore}%</p>
+                                    <p className="mt-1 text-xs text-zinc-600">Inbound materials on schedule</p>
+                                </div>
+                                <div className="panel p-5 text-center">
+                                    <p className="mb-2 font-mono text-xs text-zinc-500">Overall Health</p>
+                                    <p className={`font-mono text-3xl font-bold ${twinHealthColor}`}>{digitalTwinMetrics.overallHealth}%</p>
+                                    <p className="mt-1 text-xs text-zinc-600">Composite of all 7 metrics</p>
+                                </div>
+                                <div className="panel flex flex-col items-center justify-center p-5 text-center">
+                                    <p className="mb-3 font-mono text-xs text-zinc-500">Status</p>
+                                    <span className={`rounded-full border px-4 py-1.5 text-sm font-semibold ${twinStatusBg}`}>
+                                        {twinStatusLabel}
                                     </span>
                                 </div>
                             </div>
-                        </div>
 
-                        {/* Chart */}
-                        <div className="bg-slate-800/50 border border-slate-700 rounded-xl p-6 h-80 flex flex-col">
-                            <h3 className="text-lg font-mono text-white mb-4">Requirements Chart</h3>
-                            <div className="flex-grow">
-                                <ResponsiveContainer width="100%" height="100%">
-                                    <BarChart data={bomCalculations} margin={{ top: 5, right: 30, left: 0, bottom: 5 }}>
-                                        <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
-                                        <XAxis dataKey="name" stroke="#64748b" tick={{fill: '#94a3b8', fontSize: 12}} />
-                                        <YAxis stroke="#64748b" tick={{fill: '#94a3b8'}} />
-                                        <RechartsTooltip 
-                                            contentStyle={{ backgroundColor: '#0f172a', borderColor: '#1e293b', color: '#f8fafc' }}
-                                            itemStyle={{ color: '#f8fafc' }}
-                                            cursor={{fill: '#1e293b'}}
-                                        />
-                                        <Legend />
-                                        <Bar dataKey="gr" name="Gross Req" fill="#64748b" radius={[4, 4, 0, 0]} />
-                                        <Bar dataKey="netReq" name="Net Req" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                                    </BarChart>
-                                </ResponsiveContainer>
-                            </div>
+                            <Card className="flex h-[400px] flex-col">
+                                <div className="mb-2">
+                                    <h3 className="font-display text-base font-semibold text-white">Company Performance Profile</h3>
+                                    <p className="text-sm text-zinc-500">Each axis is 0–100. A larger shape means a healthier operation.</p>
+                                </div>
+                                <div className="flex-grow">
+                                    <ResponsiveContainer width="100%" height="100%">
+                                        <RadarChart data={digitalTwinMetrics.radarData} margin={{ top: 10, right: 30, bottom: 10, left: 30 }}>
+                                            <PolarGrid stroke={CHART.grid} />
+                                            <PolarAngleAxis dataKey="metric" tick={axisTick} />
+                                            <PolarRadiusAxis domain={[0, 100]} tick={{ fill: CHART.axis, fontSize: 10 }} tickCount={5} />
+                                            <Radar dataKey="value" stroke={CHART.emerald} fill={CHART.emerald} fillOpacity={0.15} strokeWidth={2} />
+                                            <RechartsTooltip contentStyle={tooltipStyle} labelStyle={{ color: CHART.tooltipLabel }}
+                                                formatter={(value) => [`${value}%`, 'Score']} />
+                                        </RadarChart>
+                                    </ResponsiveContainer>
+                                </div>
+                            </Card>
                         </div>
                     </div>
-                </div>
+                </section>
             </div>
-
-            {/* ── DEMO 4: Digital Twin Simulator ─────────────────────────────────── */}
-            <div className="mt-16 border-t border-slate-800 pt-16">
-                <div className="mb-12 text-center space-y-4">
-                    <h2 className="text-3xl md:text-4xl font-mono font-bold text-blue-400">4. Digital Twin Simulator</h2>
-                    <p className="text-lg text-slate-400 max-w-2xl mx-auto">
-                        Set your operational parameters. Equations calculate your company's{' '}
-                        <span className="text-blue-400 font-semibold">performance profile</span> in real time —
-                        making it easier for management to see the full picture and make decisions.
-                    </p>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-                    {/* Left: Controls */}
-                    <div className="lg:col-span-1 space-y-6">
-                        {/* Operations box */}
-                        <div className="border border-slate-800 bg-slate-900 rounded-xl p-6 space-y-6">
-                            <h3 className="text-xl font-mono font-bold text-white border-b border-slate-800 pb-4">Operations</h3>
-
-                            <label className="block">
-                                <div className="flex justify-between mb-2">
-                                    <span className="text-slate-300 font-medium text-sm">Capacity Utilization</span>
-                                    <span className="text-blue-400 font-mono text-sm">{capacityUsed}%</span>
-                                </div>
-                                <input type="range" min="0" max="100" step="1" value={capacityUsed}
-                                    onChange={e => setCapacityUsed(Number(e.target.value))}
-                                    className="w-full accent-blue-500" />
-                                <p className="text-xs text-slate-500 mt-1">% of total plant capacity in use</p>
-                            </label>
-
-                            <label className="block">
-                                <div className="flex justify-between mb-2">
-                                    <span className="text-slate-300 font-medium text-sm">Labor Efficiency</span>
-                                    <span className="text-blue-400 font-mono text-sm">{laborEfficiency}%</span>
-                                </div>
-                                <input type="range" min="0" max="100" step="1" value={laborEfficiency}
-                                    onChange={e => setLaborEfficiency(Number(e.target.value))}
-                                    className="w-full accent-blue-500" />
-                                <p className="text-xs text-slate-500 mt-1">Actual vs standard labor hours</p>
-                            </label>
-
-                            <label className="block">
-                                <div className="flex justify-between mb-2">
-                                    <span className="text-slate-300 font-medium text-sm">Defect / Scrap Rate</span>
-                                    <span className="text-red-400 font-mono text-sm">{defectRate}%</span>
-                                </div>
-                                <input type="range" min="0" max="20" step="1" value={defectRate}
-                                    onChange={e => setDefectRate(Number(e.target.value))}
-                                    className="w-full accent-red-500" />
-                                <p className="text-xs text-slate-500 mt-1">% of output rejected or scrapped</p>
-                            </label>
-
-                            <label className="block">
-                                <div className="flex justify-between mb-2">
-                                    <span className="text-slate-300 font-medium text-sm">Production Floor Headcount</span>
-                                    <span className="text-blue-400 font-mono text-sm">{headcount} workers</span>
-                                </div>
-                                <input type="range" min="10" max="200" step="5" value={headcount}
-                                    onChange={e => setHeadcount(Number(e.target.value))}
-                                    className="w-full accent-blue-500" />
-                                <p className="text-xs text-slate-500 mt-1">Active workers on the production floor</p>
-                            </label>
-                        </div>
-
-                        {/* Commercial box */}
-                        <div className="border border-slate-800 bg-slate-900 rounded-xl p-6 space-y-6">
-                            <h3 className="text-xl font-mono font-bold text-white border-b border-slate-800 pb-4">Commercial</h3>
-
-                            <label className="block">
-                                <div className="flex justify-between mb-2">
-                                    <span className="text-slate-300 font-medium text-sm">Customer On-Time Delivery</span>
-                                    <span className="text-emerald-400 font-mono text-sm">{onTimeDelivery}%</span>
-                                </div>
-                                <input type="range" min="0" max="100" step="1" value={onTimeDelivery}
-                                    onChange={e => setOnTimeDelivery(Number(e.target.value))}
-                                    className="w-full accent-emerald-500" />
-                                <p className="text-xs text-slate-500 mt-1">Orders delivered on or before due date</p>
-                            </label>
-
-                            <label className="block">
-                                <div className="flex justify-between mb-2">
-                                    <span className="text-slate-300 font-medium text-sm">Supplier On-Time Delivery</span>
-                                    <span className="text-amber-400 font-mono text-sm">{supplierOTD}%</span>
-                                </div>
-                                <input type="range" min="0" max="100" step="1" value={supplierOTD}
-                                    onChange={e => setSupplierOTD(Number(e.target.value))}
-                                    className="w-full accent-amber-500" />
-                                <p className="text-xs text-slate-500 mt-1">Inbound materials received on schedule</p>
-                            </label>
-
-                            <label className="block">
-                                <div className="flex justify-between mb-2">
-                                    <span className="text-slate-300 font-medium text-sm">Material Cost Ratio</span>
-                                    <span className="text-amber-400 font-mono text-sm">{materialCostRatio}%</span>
-                                </div>
-                                <input type="range" min="10" max="70" step="1" value={materialCostRatio}
-                                    onChange={e => setMaterialCostRatio(Number(e.target.value))}
-                                    className="w-full accent-amber-500" />
-                                <p className="text-xs text-slate-500 mt-1">Material cost as % of revenue</p>
-                            </label>
-                        </div>
-                    </div>
-
-                    {/* Right: KPIs + RadarChart */}
-                    <div className="lg:col-span-3 space-y-6">
-                        {/* KPI cards */}
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                            <div className="border border-slate-800 bg-slate-900 rounded-xl p-5 text-center">
-                                <p className="text-xs text-slate-500 font-mono mb-2">OEE</p>
-                                <p className="text-3xl font-mono font-bold text-blue-400">{digitalTwinMetrics.oee}%</p>
-                                <p className="text-xs text-slate-600 mt-1">Availability × Performance × Quality</p>
-                            </div>
-                            <div className="border border-slate-800 bg-slate-900 rounded-xl p-5 text-center">
-                                <p className="text-xs text-slate-500 font-mono mb-2">Supplier OTD</p>
-                                <p className="text-3xl font-mono font-bold text-amber-400">{digitalTwinMetrics.supplierScore}%</p>
-                                <p className="text-xs text-slate-600 mt-1">Inbound materials on schedule</p>
-                            </div>
-                            <div className="border border-slate-800 bg-slate-900 rounded-xl p-5 text-center">
-                                <p className="text-xs text-slate-500 font-mono mb-2">Overall Health</p>
-                                <p className={`text-3xl font-mono font-bold ${twinHealthColor}`}>{digitalTwinMetrics.overallHealth}%</p>
-                                <p className="text-xs text-slate-600 mt-1">Composite of all 7 metrics</p>
-                            </div>
-                            <div className="border border-slate-800 bg-slate-900 rounded-xl p-5 text-center flex flex-col items-center justify-center">
-                                <p className="text-xs text-slate-500 font-mono mb-3">Status</p>
-                                <span className={`px-4 py-1.5 rounded-full text-sm font-semibold border ${twinStatusBg}`}>
-                                    {twinStatusLabel}
-                                </span>
-                            </div>
-                        </div>
-
-                        {/* Radar chart */}
-                        <div className="border border-slate-800 bg-slate-900 rounded-xl p-6 h-[400px] flex flex-col">
-                            <div className="mb-2">
-                                <h3 className="text-lg font-mono text-white">Company Performance Profile</h3>
-                                <p className="text-sm text-slate-500">Each axis is 0–100. A larger shape means a healthier operation.</p>
-                            </div>
-                            <div className="flex-grow">
-                                <ResponsiveContainer width="100%" height="100%">
-                                    <RadarChart data={digitalTwinMetrics.radarData} margin={{ top: 10, right: 30, bottom: 10, left: 30 }}>
-                                        <PolarGrid stroke="#1e293b" />
-                                        <PolarAngleAxis dataKey="metric" tick={{ fill: '#94a3b8', fontSize: 12 }} />
-                                        <PolarRadiusAxis domain={[0, 100]} tick={{ fill: '#475569', fontSize: 10 }} tickCount={5} />
-                                        <Radar dataKey="value" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.15} strokeWidth={2} />
-                                        <RechartsTooltip
-                                            contentStyle={{ backgroundColor: '#0f172a', borderColor: '#1e293b', color: '#f8fafc' }}
-                                            labelStyle={{ color: '#cbd5e1' }}
-                                            formatter={(value) => [`${value}%`, 'Score']}
-                                        />
-                                    </RadarChart>
-                                </ResponsiveContainer>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
         </div>
     );
 };

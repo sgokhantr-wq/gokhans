@@ -1,14 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Menu, X, TerminalSquare, Linkedin } from 'lucide-react';
+import { NAV_LINKS, SITE } from '../content/site';
 
-const navLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'Live Demo', path: '/live-demo' },
-    { name: 'Centaurus AI', path: '/centaurus' },
-    { name: 'Skills', path: '/skills' },
-    { name: 'Work', path: '/portfolio' },
-];
+const links = NAV_LINKS.filter((l) => l.kind !== 'cta');
+const cta = NAV_LINKS.find((l) => l.kind === 'cta');
 
 const Navbar: React.FC = () => {
     const [isOpen, setIsOpen] = useState(false);
@@ -45,21 +41,21 @@ const Navbar: React.FC = () => {
 
                     {/* Desktop nav */}
                     <div className="hidden items-center gap-1 md:flex">
-                        {navLinks.map((link) => (
+                        {links.map((link) => (
                             <Link
-                                key={link.name}
-                                to={link.path}
+                                key={link.to}
+                                to={link.to}
                                 className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
-                                    isActive(link.path)
+                                    isActive(link.to)
                                         ? 'bg-white/[0.06] text-white'
                                         : 'text-zinc-400 hover:bg-white/[0.04] hover:text-white'
                                 }`}
                             >
-                                {link.name}
+                                {link.label}
                             </Link>
                         ))}
                         <a
-                            href="https://www.linkedin.com/in/gokhan-sahin-417b8a171/"
+                            href={SITE.linkedin}
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label="LinkedIn profile"
@@ -67,12 +63,14 @@ const Navbar: React.FC = () => {
                         >
                             <Linkedin size={16} />
                         </a>
-                        <Link
-                            to="/contact"
-                            className="ml-2 rounded-lg bg-emerald-400 px-4 py-2 text-sm font-semibold text-ink-950 transition-colors hover:bg-emerald-300"
-                        >
-                            Contact
-                        </Link>
+                        {cta && (
+                            <Link
+                                to={cta.to}
+                                className="ml-2 rounded-lg bg-emerald-400 px-4 py-2 text-sm font-semibold text-ink-950 transition-colors hover:bg-emerald-300"
+                            >
+                                {cta.label}
+                            </Link>
+                        )}
                     </div>
 
                     {/* Mobile menu button */}
@@ -90,22 +88,24 @@ const Navbar: React.FC = () => {
             {isOpen && (
                 <div className="border-b border-white/[0.07] bg-ink-950/95 backdrop-blur-xl md:hidden">
                     <div className="space-y-1 px-4 pb-6 pt-2">
-                        {[...navLinks, { name: 'Contact', path: '/contact' }].map((link) => (
+                        {NAV_LINKS.map((link) => (
                             <Link
-                                key={link.name}
-                                to={link.path}
+                                key={link.to}
+                                to={link.to}
                                 onClick={() => setIsOpen(false)}
                                 className={`block rounded-lg px-3 py-2.5 text-base font-medium ${
-                                    isActive(link.path)
+                                    isActive(link.to)
                                         ? 'bg-white/[0.06] text-emerald-400'
-                                        : 'text-zinc-300 hover:bg-white/[0.04] hover:text-white'
+                                        : link.kind === 'cta'
+                                            ? 'text-emerald-300 hover:bg-emerald-400/10'
+                                            : 'text-zinc-300 hover:bg-white/[0.04] hover:text-white'
                                 }`}
                             >
-                                {link.name}
+                                {link.label}
                             </Link>
                         ))}
                         <a
-                            href="https://www.linkedin.com/in/gokhan-sahin-417b8a171/"
+                            href={SITE.linkedin}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="block rounded-lg px-3 py-2.5 text-base font-medium text-zinc-300 hover:bg-white/[0.04] hover:text-white"
