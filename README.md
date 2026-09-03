@@ -45,16 +45,17 @@ Colours in content are `accent` keys (`emerald` / `sky` / `amber` / `zinc`) reso
 
 ```bash
 npm install
-npm run dev       # local dev server (served under /gokhans/)
+npm run dev       # local dev server (served at /)
 npm run lint
 npm run build     # typecheck + production build to dist/
-npm run preview   # serve the production build locally at http://localhost:4173/gokhans/
+npm run preview   # serve the production build locally at http://localhost:4173/
 ```
 
 ## Deployment
 
-Every push to `main` runs `.github/workflows/deploy.yml`: lint, build, and publish `dist/`
-to GitHub Pages. `vite.config.ts` sets `base: '/gokhans/'` to match the Pages URL, and
-`src/lib/assets.ts` resolves `public/` files against that base.
+Every push to `main` deploys twice: Vercel builds it at the domain root, and
+`.github/workflows/deploy.yml` lints, builds and publishes `dist/` to GitHub Pages under
+`/gokhans/`. `vite.config.ts` picks the base path from the `GITHUB_ACTIONS` env var, and
+`src/lib/assets.ts` resolves `public/` files against whichever base is active.
 
-Routing uses `HashRouter`, so deep links are `/gokhans/#/route` and no 404 fallback is needed.
+Routing uses `HashRouter`, so deep links are `/#/route` (or `/gokhans/#/route` on Pages) and no 404 fallback is needed.
