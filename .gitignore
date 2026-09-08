@@ -12,6 +12,11 @@ dist
 dist-ssr
 *.local
 
+# local review artifacts, never published
+.vite
+docs/
+shots/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
