@@ -1,0 +1,389 @@
+/* The hero: a town at dawn, the headline in its sky, the schedule on its lawn. */
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(17rem, 1fr) auto;
+  min-height: 100svh;
+  padding: calc(var(--bar) + clamp(0.5rem, 2.6svh, 2.5rem)) var(--gutter) clamp(0.75rem, 2.2svh, 1.5rem);
+  background: linear-gradient(#0f2050, #3f4a8c 34%, #8b6a9a 46%, #2c4a55 80%, #274350);
+  color: #fff;
+  isolation: isolate;
+  overflow: clip;
+}
+
+.hero-words {
+  z-index: 1;
+  display: grid;
+  gap: 1.5rem clamp(2rem, 5vw, 6rem);
+  pointer-events: none;
+}
+
+.hero-words a {
+  pointer-events: auto;
+}
+
+/* The headline steps aside while a visitor looks at one site. */
+@media (min-width: 60rem) {
+  .hero-words {
+    transition: opacity 0.4s;
+  }
+  .hero:has(.job[aria-pressed='true']) .hero-words:not(:focus-within),
+  .hero:has(.job[aria-pressed='true']) .town::after {
+    opacity: 0;
+  }
+}
+
+.hero h1 {
+  font-size: clamp(2.45rem, min(1.2rem + 3.3vw, 9.6svh), 5.25rem);
+  font-weight: 620;
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.hero-words p {
+  max-width: 31rem;
+  line-height: 1.45;
+}
+
+.hero-links {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+}
+
+@media (min-width: 60rem) {
+  .hero-words {
+    grid-template-columns: minmax(0, 2fr) minmax(19rem, 1fr);
+    align-items: start;
+  }
+}
+
+/* 3D picture and the names over each site */
+.town,
+.town canvas,
+.pins {
+  position: absolute;
+  inset: 0;
+}
+
+.town {
+  z-index: -1;
+}
+
+.town canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.9s;
+}
+
+.town.ready canvas {
+  opacity: 1;
+}
+
+/* Deepens the upper sky, so the headline stays readable at every hour. */
+.town::before,
+.town::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  --deep: color-mix(in srgb, rgb(12 34 92), rgb(14 74 164) calc(var(--light, 0) * 100%));
+  background: linear-gradient(var(--deep), color-mix(in srgb, var(--deep) 90%, transparent) 23rem, transparent 34rem);
+  opacity: calc(0.36 + 0.48 * var(--light, 0));
+  pointer-events: none;
+}
+
+.town::before {
+  bottom: auto;
+  height: 7rem;
+  background: linear-gradient(var(--deep), transparent);
+}
+
+@media (min-width: 60rem) {
+  .town::after {
+    transition: opacity 0.4s;
+    background: linear-gradient(var(--deep), color-mix(in srgb, var(--deep) 88%, transparent) 14rem, transparent 21.5rem);
+    opacity: calc(0.28 + 0.46 * var(--light, 0));
+  }
+}
+
+.pins {
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.7rem 0.22rem 0.3rem;
+  border-radius: 2rem;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  transition: opacity 0.3s;
+}
+
+.pin::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 2px;
+  height: 0.85rem;
+  background: #fff;
+}
+
+.pin i {
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: 50%;
+  background: conic-gradient(var(--crew, #ccc) calc(var(--done, 0) * 360deg), rgb(16 26 51 / 0.14) 0);
+}
+
+.pin[data-state^='idle'],
+.pin[data-state^='off'] {
+  opacity: 0;
+}
+
+.pin[data-state^='done'] i {
+  background: var(--crew);
+}
+
+.pin[data-state^='late'] {
+  background: var(--late);
+  color: #fff;
+}
+
+.pin[data-state^='late']::after {
+  background: var(--late);
+}
+
+/* Schedule */
+.board {
+  z-index: 1;
+  grid-row: 3;
+  display: grid;
+  gap: 0.9rem 2rem;
+  padding: 0.9rem 1.1rem 1rem;
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1.2rem 3rem rgb(6 14 40 / 0.35);
+  --lane-h: 1.7rem;
+}
+
+.board-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
+.board-time {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.6rem;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.board-side p {
+  flex: 1 1 14rem;
+  min-height: 2.7em;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.board-side .button {
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+}
+
+.lanes {
+  position: relative;
+  --names: 4.1rem;
+}
+
+.lanes-hours {
+  position: relative;
+  height: 1.5rem;
+  margin-left: var(--names);
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+  color: var(--soft);
+}
+
+.lanes-hours span {
+  position: absolute;
+  left: calc(var(--at) * 100%);
+  transform: translateX(-50%);
+}
+
+.lanes-hours span:last-child {
+  transform: translateX(-100%);
+}
+
+.lanes-hours span:first-child {
+  transform: none;
+}
+
+/* The whole hour scale is the handle. */
+.lanes-range {
+  position: absolute;
+  z-index: 3;
+  top: -0.6rem;
+  left: calc(var(--names) - 0.6rem);
+  width: calc(100% - var(--names) + 1.2rem);
+  height: 2.5rem;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: ew-resize;
+}
+
+.lanes-range::-webkit-slider-runnable-track {
+  height: 2.5rem;
+}
+
+.lanes-range::-webkit-slider-thumb {
+  width: 1.2rem;
+  height: 1.2rem;
+  margin-top: 0.72rem;
+  border: 0.22rem solid #fff;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--ink);
+  appearance: none;
+}
+
+.lanes-range::-moz-range-thumb {
+  width: 0.76rem;
+  height: 0.76rem;
+  border: 0.22rem solid #fff;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.lanes-body {
+  position: relative;
+  height: calc(var(--lane-h) * 4);
+}
+
+.lane-name {
+  position: absolute;
+  top: calc(var(--lane) * var(--lane-h));
+  left: 0;
+  right: 0;
+  height: var(--lane-h);
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+  font-weight: 560;
+  line-height: calc(var(--lane-h) - 1px);
+}
+
+.lanes-jobs {
+  position: absolute;
+  inset: 0 0 0 var(--names);
+}
+
+.job,
+.drive {
+  position: absolute;
+  top: calc(var(--lane) * var(--lane-h));
+  left: calc(var(--from) * 100%);
+  width: calc(var(--long) * 100%);
+  background: var(--crew);
+  transition:
+    top 0.7s var(--out),
+    left 0.7s var(--out),
+    width 0.7s var(--out),
+    box-shadow 0.2s;
+}
+
+.job {
+  height: calc(var(--lane-h) - 0.3rem);
+  margin-top: 0.17rem;
+  padding: 0 0.45rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0.3rem;
+  font-size: 0.8125rem;
+  line-height: 1;
+  text-align: left;
+  white-space: nowrap;
+  container-type: inline-size;
+}
+
+.job b {
+  font-weight: 660;
+}
+
+/* Bars show as much as fits: place and task, only the place, or just their colour. */
+@container (max-width: 9rem) {
+  .job span {
+    display: none;
+  }
+}
+@container (max-width: 2.6rem) {
+  .job b {
+    display: none;
+  }
+}
+
+.job:hover,
+.job[aria-pressed='true'] {
+  z-index: 2;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.job.late {
+  z-index: 2;
+  background: #fff;
+  color: var(--late);
+  box-shadow: inset 0 0 0 2px var(--late);
+}
+
+.drive {
+  height: 2px;
+  margin-top: calc(var(--lane-h) / 2);
+  opacity: 0.75;
+}
+
+.playhead {
+  position: absolute;
+  z-index: 2;
+  top: -0.55rem;
+  bottom: 0;
+  left: calc(var(--now) * 100%);
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+  pointer-events: none;
+}
+
+@media (min-width: 60rem) {
+  .board {
+    grid-template-columns: 17.5rem 1fr;
+    align-items: center;
+  }
+  .board-side {
+    display: grid;
+    justify-items: start;
+    gap: 0.55rem;
+  }
+}

@@ -1,23 +1,21 @@
 {
   "name": "gokhan-sahin",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/verify-copy.mjs dist",
-    "lint": "eslint . && node scripts/verify-copy.mjs",
-    "preview": "vite preview",
-    "check:copy": "node scripts/verify-copy.mjs"
+    "build": "tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "lint": "eslint . && node scripts/check-copy.mjs",
+    "test": "node --test \"tests/*.test.ts\"",
+    "preview": "node scripts/serve-dist.mjs 4173",
+    "check": "node scripts/check-live.mjs",
+    "stills": "node scripts/stills.mjs"
   },
   "dependencies": {
-    "@types/three": "^0.181.0",
-    "framer-motion": "^12.23.25",
-    "lucide-react": "^0.554.0",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router-dom": "^7.9.6",
-    "recharts": "^3.5.0",
     "three": "^0.181.2"
   },
   "devDependencies": {
@@ -25,14 +23,13 @@
     "@types/node": "^24.10.1",
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.181.0",
     "@vitejs/plugin-react": "^5.1.1",
-    "autoprefixer": "^10.4.22",
     "eslint": "^9.39.1",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.4.24",
     "globals": "^16.5.0",
-    "postcss": "^8.5.6",
-    "tailwindcss": "^3.4.18",
+    "playwright-core": "^1.57.0",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.4",
     "vite": "^7.2.4"

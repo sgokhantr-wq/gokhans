@@ -1,0 +1,440 @@
+/* The end of every page: the town after dark */
+.closing {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 3rem;
+  min-height: max(100svh, 46rem);
+  padding: clamp(6rem, 8.5vw, 8.5rem) var(--gutter) 1.25rem;
+  background: #0d1538;
+  color: #fff;
+  overflow: clip;
+  isolation: isolate;
+}
+
+.closing picture {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+/* The sky darkens towards the top, so the words stay readable over the stars and the crane. */
+.closing picture::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#0d1538, rgb(13 21 56 / 0.82) 34%, rgb(13 21 56 / 0) 66%);
+  content: '';
+}
+
+.closing img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+}
+
+.closing-words {
+  display: grid;
+  gap: 1.5rem clamp(2rem, 6vw, 7rem);
+  align-content: start;
+}
+
+.closing h2 {
+  font-size: clamp(2.35rem, 1.2rem + 3.6vw, 5rem);
+}
+
+.closing h2 time,
+.closing h2 span {
+  display: block;
+}
+
+.closing h2 time {
+  opacity: 0.55;
+}
+
+.closing-words p {
+  max-width: 34rem;
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+  line-height: 1.45;
+}
+
+.closing .hero-links {
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+
+.closing footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  font-size: 1rem;
+}
+
+.closing footer nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.closing footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+@media (min-width: 60rem) {
+  .closing-words {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .closing-words > div {
+    padding-top: 0.6rem;
+  }
+}
+
+/* Work and About */
+.page {
+  background: var(--paper);
+}
+
+.page-top {
+  display: grid;
+  gap: 1.5rem clamp(2rem, 6vw, 7rem);
+  padding: clamp(7rem, 13vw, 12rem) var(--gutter) clamp(3rem, 6vw, 6rem);
+}
+
+.page-top h1 {
+  max-width: 17.5ch;
+  font-size: clamp(2.75rem, 1.2rem + 5.4vw, 6.75rem);
+  letter-spacing: -0.035em;
+  line-height: 0.98;
+}
+
+.page-top p {
+  max-width: 34rem;
+  font-size: clamp(1.1875rem, 1rem + 0.55vw, 1.5rem);
+  line-height: 1.42;
+}
+
+@media (min-width: 60rem) {
+  .page-top {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: end;
+  }
+  .page-top p {
+    padding-bottom: 0.6rem;
+  }
+}
+
+.rows {
+  padding: 0 var(--gutter);
+}
+
+.rows article {
+  display: grid;
+  gap: 1rem clamp(2rem, 6vw, 7rem);
+  padding: 2.25rem 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: var(--bar);
+}
+
+.rows h2 {
+  font-size: clamp(2rem, 1.2rem + 2.3vw, 3.75rem);
+  line-height: 1.02;
+}
+
+.rows article > div {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  max-width: 36rem;
+}
+
+.shows {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #edf1f6;
+  aspect-ratio: 3 / 2;
+}
+
+.shows img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--out);
+}
+
+a.shows:hover img {
+  transform: scale(1.035);
+}
+
+.shows span {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--round);
+  background: var(--ink);
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 560;
+  line-height: 1.2;
+}
+
+[data-demo='plan'] {
+  background: #cfe8f7;
+}
+[data-demo='field'] {
+  background: #7cc4f0;
+}
+[data-demo='pay'] {
+  background: #ee9058;
+}
+[data-demo='ask'] {
+  background: #0e1833;
+}
+
+[data-demo='ask'] span {
+  background: #fff;
+  color: var(--ink);
+}
+
+.errors {
+  display: grid;
+  align-content: center;
+  padding: clamp(1.25rem, 4vw, 4rem);
+  background: #dff0ea;
+}
+
+.errors dl {
+  display: grid;
+  gap: clamp(1rem, 2.4vw, 2.25rem);
+}
+
+.errors dt {
+  font-weight: 560;
+}
+
+.errors dd {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.errors b {
+  margin-right: 0.35rem;
+  font-size: clamp(2.25rem, 1.4rem + 3.4vw, 5rem);
+  font-weight: 660;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.errors i {
+  display: block;
+  height: clamp(0.9rem, 1.6vw, 1.75rem);
+  margin-top: 0.3rem;
+  border-radius: 0.3rem;
+  background: var(--ink);
+}
+
+.errors div:last-child i {
+  background: #14907f;
+}
+
+.range {
+  display: grid;
+  place-items: center;
+  padding: 5.5%;
+  background: #e9e6fb;
+}
+
+.range div {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3.4%;
+  height: 100%;
+  aspect-ratio: 1;
+}
+
+.range i {
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.13rem rgb(16 26 51 / 0.3);
+}
+
+.range [data-in='true'] {
+  background: #4b57d1;
+  box-shadow: none;
+}
+
+@media (min-width: 60rem) {
+  .rows article {
+    grid-template: auto 1fr / minmax(0, 5fr) minmax(0, 6fr);
+    row-gap: 1.75rem;
+    padding: clamp(2.5rem, 4.4vw, 4.5rem) 0;
+  }
+  .rows .shows {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}
+
+.before {
+  padding: clamp(3rem, 6vw, 6rem) var(--gutter) clamp(4rem, 9vw, 9rem);
+}
+
+.before > h2,
+.habits > h2 {
+  margin-bottom: clamp(1.5rem, 3vw, 3rem);
+  font-size: clamp(2.35rem, 1.2rem + 3.6vw, 5rem);
+}
+
+.before article {
+  display: grid;
+  gap: 0.35rem clamp(1.5rem, 3.4vw, 4rem);
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.before h3 {
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.before h3 span {
+  display: block;
+  color: var(--soft);
+  font-size: 1.0625rem;
+  font-weight: 420;
+  letter-spacing: 0;
+}
+
+.before-made {
+  color: var(--soft);
+}
+
+.before article > div {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 46rem;
+}
+
+@media (min-width: 60rem) {
+  .before article {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 0.55fr) minmax(0, 1.65fr);
+  }
+  .before-made {
+    padding-top: 0.2rem;
+  }
+}
+
+/* A route in five places, each with its own light */
+.route ol {
+  padding: 0;
+  list-style: none;
+}
+
+.route li {
+  display: grid;
+  gap: 0.5rem clamp(2rem, 6vw, 7rem);
+  align-items: end;
+  padding: clamp(1.75rem, 4.5vw, 4.5rem) var(--gutter) clamp(1.5rem, 3vw, 3rem);
+}
+
+.route h2 {
+  font-size: clamp(2.75rem, 0.4rem + 8.2vw, 10rem);
+  letter-spacing: -0.045em;
+  line-height: 0.9;
+}
+
+.route li > div {
+  max-width: 28rem;
+}
+
+.ground-morning {
+  background: #cfe8f7;
+}
+.ground-sun {
+  background: #ffc93c;
+}
+.ground-noon {
+  background: #7cc4f0;
+}
+.ground-gold {
+  background: #ffb27a;
+}
+.ground-night {
+  background: #0e1833;
+  color: #fff;
+}
+
+@media (min-width: 60rem) {
+  .route li {
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 22rem);
+  }
+}
+
+.habits {
+  padding: clamp(4rem, 9vw, 9rem) var(--gutter);
+}
+
+.habits > div {
+  display: grid;
+  gap: 2rem clamp(1.5rem, 3.4vw, 4rem);
+}
+
+.habits h3 {
+  margin-bottom: 0.6rem;
+  font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.875rem);
+  line-height: 1.12;
+}
+
+.habits article p {
+  max-width: 26rem;
+}
+
+.also {
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+@media (min-width: 60rem) {
+  .habits > div {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.missing {
+  display: grid;
+  align-content: end;
+  gap: 1.25rem;
+  min-height: 82svh;
+  padding: 8rem var(--gutter) clamp(3rem, 7vw, 6rem);
+  background: #ffc93c;
+}
+
+.missing h1 {
+  max-width: 13ch;
+  font-size: clamp(3rem, 1.2rem + 6.6vw, 8rem);
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+}
+
+.fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (min-width: 60rem) {
+  .pay .fallback {
+    object-fit: contain;
+  }
+  .build .fallback {
+    left: 34%;
+    width: 62%;
+    object-fit: contain;
+  }
+}

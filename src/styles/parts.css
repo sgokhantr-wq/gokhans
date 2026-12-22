@@ -1,0 +1,815 @@
+/* Each stop in the day has its own light. */
+.part {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.25rem, 2.6vw, 2.5rem);
+  padding: clamp(6rem, 8.5vw, 8.5rem) var(--gutter) clamp(3.5rem, 6vw, 6rem);
+  overflow: clip;
+}
+
+.part-words {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1.25rem clamp(2rem, 6vw, 7rem);
+  align-items: end;
+}
+
+.part h2 {
+  font-size: clamp(2.35rem, 1.2rem + 3.6vw, 5rem);
+}
+
+.part h2 time,
+.part h2 span {
+  display: block;
+}
+
+.part h2 time {
+  opacity: 0.58;
+}
+
+.part-text {
+  max-width: 34rem;
+  font-size: clamp(1.125rem, 1rem + 0.4vw, 1.3125rem);
+  line-height: 1.45;
+}
+
+.real {
+  max-width: 44rem;
+  font-size: 1.0625rem;
+}
+
+@media (min-width: 60rem) {
+  .part-words {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+}
+
+/* The frame around a 3D scene */
+.stage {
+  position: relative;
+}
+
+.stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tags {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tags > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+}
+
+.demo[data-state='waiting'] .tags,
+.demo[data-state='none'] .tags {
+  visibility: hidden;
+}
+
+.tip {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  max-width: 17rem;
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.5rem;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.875rem;
+  line-height: 1.35;
+  pointer-events: none;
+}
+
+.controls {
+  display: grid;
+  gap: 1rem 2rem;
+}
+
+.says {
+  font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.625rem);
+  font-weight: 560;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.button:disabled {
+  opacity: 0.4;
+}
+
+.plain {
+  min-height: 2.875rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  background: none;
+  font-size: 1rem;
+  font-weight: 540;
+  text-decoration: underline;
+  text-decoration-thickness: 0.075em;
+  text-underline-offset: 0.2em;
+}
+
+.plain:disabled {
+  opacity: 0.4;
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.875rem;
+  border-radius: var(--round);
+  background: #fff;
+}
+
+.stepper button {
+  display: grid;
+  place-items: center;
+  width: 2.875rem;
+  height: 2.875rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--round);
+  background: none;
+}
+
+.stepper button:hover:not(:disabled) {
+  background: rgb(16 26 51 / 0.09);
+}
+
+.stepper button:disabled {
+  opacity: 0.3;
+}
+
+.stepper svg {
+  width: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.stepper output {
+  min-width: 5.2rem;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.stepper b {
+  font-weight: 680;
+}
+
+@media (min-width: 60rem) {
+  .controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .says {
+    max-width: 36rem;
+  }
+}
+
+/* 7:00 AM, capacity */
+.plan {
+  background: #cfe8f7;
+}
+
+.stacks .stage {
+  height: clamp(18rem, 42svh, 24rem);
+  margin: 0 calc(var(--gutter) * -1);
+}
+
+@media (min-width: 60rem) {
+  .stacks .stage {
+    height: clamp(24rem, 66svh, 44rem);
+    margin-top: -5rem;
+  }
+}
+
+.tag-glass {
+  font-size: 0.9375rem;
+  font-weight: 560;
+}
+
+.tag-day {
+  font-size: 0.9375rem;
+  font-weight: 560;
+}
+
+.tag-over {
+  padding: 0.05rem 0.5rem;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--late);
+  font-size: 0.9375rem;
+  font-weight: 680;
+}
+
+@media (max-width: 40rem) {
+  .tag-day {
+    font-size: 0.8125rem;
+  }
+  .tag-glass {
+    display: none;
+  }
+  .tag-over {
+    padding: 0 0.3rem;
+    font-size: 0.8125rem;
+  }
+}
+
+/* 9:30 AM, parts */
+.build {
+  background: #ffc93c;
+}
+
+.connector {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.connector .stage {
+  height: 19rem;
+  margin: 0 calc(var(--gutter) * -1);
+}
+
+.tag-part {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  opacity: 0;
+}
+
+.tag-part.short {
+  padding: 0.05rem 0.5rem;
+  border-radius: 0.4rem;
+  background: #fff;
+  color: var(--late);
+}
+
+.pull {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-weight: 560;
+  white-space: nowrap;
+}
+
+.pull input {
+  flex: 1;
+  min-width: 0;
+  max-width: 22rem;
+  height: 2.75rem;
+  margin: 0;
+  background: linear-gradient(90deg, var(--ink) calc(var(--at) * 100%), rgb(16 26 51 / 0.22) 0) center / 100% 4px no-repeat;
+  appearance: none;
+  cursor: ew-resize;
+}
+
+.pull input::-webkit-slider-thumb {
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 0.3rem solid #fff;
+  border-radius: 50%;
+  background: var(--ink);
+  box-shadow: 0 0.15rem 0.6rem rgb(16 26 51 / 0.35);
+  appearance: none;
+}
+
+.pull input::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  border: 0.3rem solid #fff;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.bill {
+  padding: 1rem 1.1rem 0.8rem;
+  border-radius: 1rem;
+  background: #fff;
+}
+
+.bill-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.1rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+
+.bill .stepper {
+  background: rgb(16 26 51 / 0.07);
+}
+
+.bill .pull {
+  font-size: 0.9375rem;
+}
+
+.bill .pull input {
+  max-width: none;
+}
+
+.bill table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.bill th,
+.bill td {
+  padding: 0.28rem 0 0.28rem 0.75rem;
+  border-top: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.bill thead th {
+  border: 0;
+  color: var(--soft);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.bill th:first-child {
+  padding-left: calc(var(--depth, 0) * 1rem);
+  text-align: left;
+}
+
+.bill tbody th {
+  font-weight: 500;
+}
+
+.bill [data-made='true'] th {
+  font-weight: 660;
+}
+
+.bill [data-short='true'] td:last-child {
+  color: var(--late);
+  font-weight: 660;
+}
+
+.bill tbody tr:hover {
+  background: rgb(255 201 60 / 0.28);
+}
+
+/* Wide screens pin the picture. The question scrolls away, the connector opens up, the parts list arrives. */
+@media (min-width: 60rem) {
+  .build {
+    grid-template: 100svh minmax(100svh, auto) / minmax(0, 1fr);
+    gap: 0;
+    padding-block: 0;
+    overflow: visible;
+    isolation: isolate;
+  }
+  .build .part-words {
+    grid-area: 1 / 1;
+    grid-template-columns: 1fr;
+    align-content: start;
+    max-width: 36rem;
+    padding-top: clamp(6rem, 15svh, 10rem);
+    pointer-events: none;
+  }
+  .connector {
+    display: contents;
+  }
+  .connector .stage {
+    position: sticky;
+    z-index: -1;
+    top: 0;
+    grid-area: 1 / 1 / 3 / 2;
+    height: 100svh;
+  }
+  .bill {
+    grid-area: 2 / 1;
+    place-self: end;
+    width: 29rem;
+    margin-bottom: clamp(1.5rem, 5svh, 4rem);
+  }
+  .build .real {
+    grid-area: 1 / 1;
+    align-self: end;
+    max-width: 27rem;
+    margin-bottom: clamp(1.5rem, 5svh, 4rem);
+    pointer-events: none;
+  }
+}
+
+/* 1:15 PM, the field */
+.field {
+  background: #7cc4f0;
+}
+
+.roof {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+}
+
+/* On phones the roof and the messages share one screen, so every tap shows what it did. */
+.roof .stage {
+  height: 19rem;
+  margin: -1rem calc(var(--gutter) * -1) -5.5rem;
+  mask-image: linear-gradient(#000 72%, transparent 96%);
+}
+
+.phone {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.75rem;
+  position: relative;
+  height: 23rem;
+  padding: 1rem;
+  border: 0.55rem solid var(--ink);
+  border-radius: 2.1rem;
+  background: #eef2f6;
+}
+
+.phone-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9375rem;
+  font-weight: 560;
+  line-height: 1.2;
+}
+
+.phone-top b {
+  font-weight: 660;
+}
+
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.chat > :first-child {
+  margin-top: auto;
+}
+
+.turn {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.from-system,
+.from-crew {
+  width: fit-content;
+  max-width: 88%;
+  padding: 0.6rem 0.85rem;
+  border-radius: 1.1rem;
+  animation: arrive 0.35s var(--out) backwards;
+}
+
+.from-system {
+  border-bottom-left-radius: 0.3rem;
+  background: #fff;
+}
+
+.from-crew {
+  justify-self: end;
+  border-bottom-right-radius: 0.3rem;
+  background: #1c62c9;
+  color: #fff;
+}
+
+img.from-crew {
+  width: 88%;
+  height: auto;
+  padding: 0;
+}
+
+.turn .from-system {
+  animation-delay: 0.25s;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+}
+
+.phone .button {
+  width: 100%;
+  min-height: 3.1rem;
+  border-radius: 1rem;
+}
+
+.office h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
+  letter-spacing: -0.012em;
+}
+
+.office ol {
+  padding: 0;
+  list-style: none;
+}
+
+.office li {
+  display: grid;
+  grid-template-columns: 5.4rem 1fr;
+  padding: 0.35rem 0;
+  border-top: 1px solid rgb(16 26 51 / 0.22);
+  color: rgb(16 26 51 / 0.76);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.office li[data-done='true'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (min-width: 60rem) {
+  .field {
+    grid-template: auto auto 1fr / minmax(0, 1fr) 20.5rem minmax(0, 1.5fr);
+    gap: 1.75rem clamp(1.75rem, 3.6vw, 4rem);
+    min-height: min(100svh, 62rem);
+    padding-block: clamp(5.5rem, 12svh, 8rem) clamp(2rem, 6svh, 5rem);
+  }
+  .field .part-words {
+    grid-area: 1 / 1;
+    grid-template-columns: 1fr;
+  }
+  .field h2 {
+    font-size: clamp(2.35rem, 0.9rem + 2.5vw, 4rem);
+  }
+  .field .part-text {
+    font-size: 1.125rem;
+  }
+  .roof {
+    display: contents;
+  }
+  .roof .stage {
+    grid-area: 1 / 2 / 4 / 4;
+    height: auto;
+    min-height: 30rem;
+    margin: calc(clamp(5.5rem, 12svh, 8rem) * -1) calc(var(--gutter) * -1) calc(clamp(2rem, 6svh, 5rem) * -1) 0;
+    mask-image: none;
+  }
+  .phone {
+    grid-area: 1 / 2 / 4 / 3;
+    z-index: 1;
+    align-self: center;
+    height: min(38rem, 74svh);
+    box-shadow: 0 1.6rem 3.4rem rgb(10 45 82 / 0.28);
+  }
+  .office {
+    grid-area: 2 / 1;
+  }
+  .field .real {
+    grid-area: 3 / 1;
+    align-self: start;
+    font-size: 1rem;
+  }
+}
+
+/* 3:30 PM, paying */
+.pay {
+  --floor: #e9824a;
+  gap: 0;
+  padding-bottom: 0;
+  background: #ffb27a;
+}
+
+.pay .part-words {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  text-align: center;
+}
+
+.pay .part-text {
+  max-width: 40rem;
+}
+
+/* The horizon sits where the camera in ledger/scene.ts looks: half the height, less tan(pitch) over tan(half the lens). */
+.ledger .stage {
+  height: 29rem;
+  margin: 0 calc(var(--gutter) * -1);
+  background: linear-gradient(transparent 20.3%, #ffa266 20.3%, var(--floor) 78%);
+}
+
+.ledger .stage p {
+  position: absolute;
+  inset-inline: var(--gutter);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  pointer-events: none;
+}
+
+.ledger .above {
+  top: 0.4rem;
+}
+
+.ledger .below {
+  bottom: 0.4rem;
+}
+
+.till {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 1.25rem var(--gutter) 2rem;
+  background: var(--floor);
+  text-align: center;
+}
+
+.till .buttons {
+  justify-content: center;
+}
+
+.pay .real {
+  max-width: none;
+  margin: 0 calc(var(--gutter) * -1);
+  padding: 0 var(--gutter) clamp(3rem, 6vw, 5rem);
+  background: var(--floor);
+}
+
+.pay .real p {
+  max-width: 40rem;
+  margin: 0 auto;
+  text-align: center;
+}
+
+@media (min-width: 60rem) {
+  .ledger .stage {
+    height: max(36rem, 80svh);
+  }
+  .ledger .stage p {
+    right: auto;
+    text-align: left;
+  }
+  .ledger .above {
+    top: calc(50% - 1.9rem);
+  }
+  .ledger .below {
+    top: calc(50% + 0.5rem);
+    bottom: auto;
+  }
+  .till {
+    margin-top: -6.5rem;
+    background: linear-gradient(transparent 6.5rem, var(--floor) 6.5rem);
+  }
+}
+
+/* 6:00 PM, asking */
+.ask {
+  background: #0e1833;
+  color: #fff;
+}
+
+.audience {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.audience .stage {
+  height: 22rem;
+  margin: 0 calc(var(--gutter) * -1);
+}
+
+.audience canvas {
+  mask-image: linear-gradient(#000 84%, transparent);
+}
+
+.audience .tip {
+  background: #fff;
+  color: var(--ink);
+}
+
+.podium {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.answer {
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  gap: 0.9rem;
+  min-height: 13rem;
+}
+
+.answer .says {
+  max-width: 38rem;
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 2rem);
+}
+
+.answer ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.4rem;
+  padding: 0;
+  color: #c9d2ea;
+  font-size: 1rem;
+  line-height: 1.4;
+  list-style: none;
+}
+
+.answer [data-kind]::before {
+  content: '';
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.5rem;
+  margin-right: 0.5rem;
+  border-radius: 0.1rem;
+  background: var(--kind);
+  vertical-align: 0.08em;
+}
+
+[data-kind='visit'] {
+  --kind: #f4604a;
+}
+[data-kind='hours'] {
+  --kind: #f9b522;
+}
+[data-kind='part'] {
+  --kind: #1fb3a0;
+}
+[data-kind='photo'] {
+  --kind: #8494ff;
+}
+
+.podium .buttons {
+  justify-content: center;
+}
+
+.ask-one,
+.ask-one:hover {
+  background: #25355f;
+}
+
+.ask-one:hover {
+  background: #33467a;
+}
+
+.ask-one[aria-pressed='true'] {
+  background: #fff;
+  color: var(--ink);
+}
+
+.ask .real {
+  color: #c9d2ea;
+}
+
+/* On a phone the questions come first, so the records stand up right below the finger that asked. */
+@media (max-width: 40rem) {
+  .podium {
+    display: contents;
+  }
+  .podium .buttons {
+    order: -1;
+    justify-content: start;
+  }
+  .audience .stage {
+    height: 20.5rem;
+  }
+  .answer {
+    align-content: start;
+    min-height: 12rem;
+    text-align: center;
+  }
+}
+
+@media (min-width: 60rem) {
+  .audience .stage {
+    height: max(27rem, 58svh);
+    margin-top: -3rem;
+  }
+  .answer {
+    min-height: 8.5rem;
+  }
+}

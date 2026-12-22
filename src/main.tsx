@@ -1,16 +1,16 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import App from './App';
-import './index.css';
+import { StrictMode } from 'react'
+import { createRoot, hydrateRoot } from 'react-dom/client'
+import App from './App.tsx'
+import { routeFor } from './routes.ts'
+import './styles/index.css'
 
-const rootElement = document.getElementById('root');
-if (!rootElement) {
-  throw new Error("Could not find root element to mount to");
-}
+const root = document.getElementById('root')!
+const app = (
+  <StrictMode>
+    <App route={routeFor(location.pathname)} />
+  </StrictMode>
+)
 
-const root = ReactDOM.createRoot(rootElement);
-root.render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+// Built pages arrive as finished HTML and only need waking up. The dev server sends an empty root.
+if (root.firstElementChild) hydrateRoot(root, app)
+else createRoot(root).render(app)

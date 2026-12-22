@@ -1,61 +1,65 @@
-# gokhan.sahin — personal website
+# gokhans
 
-Personal site of Gokhan Sahin: systems designer & tools builder for manufacturing and
-field-service operations (ERP architecture, planning engines, data pipelines, AI automation).
+Personal website of Gokhan Sahin, Director of Operations and Business Systems.
 
-**Live:** https://sgokhantr-wq.github.io/gokhans/
+**Live:** https://gokhans.vercel.app/ (copy: https://sgokhantr-wq.github.io/gokhans/)
 
-**Stack:** React 19 · TypeScript · Vite · Tailwind CSS · framer-motion · recharts · three.js
+The home page is one working day in miniature. Each section is an hour, a question that comes up then, and a
+working 3D answer:
 
-## Pages
+| Hour | Question | Demo |
+|---|---|---|
+| 6:00 AM | How does the day run? | A town with four crews. Drag the clock, make a job run late, replan. |
+| 7:00 AM | Can we take one more job? | Jobs as blocks under a glass ceiling of crew hours |
+| 9:30 AM | Do we have the parts? | A connector that comes apart, with its parts list netted against stock |
+| 1:15 PM | How's it going out there? | A rooftop swap, reported from a phone |
+| 3:30 PM | Are we paying for what we got? | Order, receipt, bill and payment, mirrored in the books |
+| 6:00 PM | What happened on that job? | 720 records that stand up when they know the answer |
 
-| Route | What it is |
+The town, its jobs and its records are made up. The numbers about real work, on the home and Work pages, were
+measured.
+
+## Built with
+
+React 19, TypeScript, Vite, three.js and plain CSS. Every page is rendered to HTML at build time, so it reads
+without JavaScript. three.js loads afterwards, one scene at a time, as each comes near the screen.
+
+## Where things are
+
+| Path | What it holds |
 |---|---|
-| `/` | Home — animated terminal, system architecture map, tools bento, stats |
-| `/fieldops` | Platform deep-dive — the 2026 field-service ERP: architecture, 40 modules, integrations, verification, timeline |
-| `/portfolio` | Case studies in two groups: the field-service ERP platform (2026) and earlier manufacturing work |
-| `/centaurus` | Centaurus AI — the ERP's AI layer: capabilities, guardrails, two deployments (three.js) |
-| `/live-demo` | Interactive production-planning simulators (MRP, BOM netting, digital twin) |
-| `/skills` | Full skill profile: systems design, tool building, operations leadership |
-| `/contact` | Contact info + form (opens a prefilled email — no backend needed) |
+| `src/pages/` | Home, Work, About and the 404 page |
+| `src/content/` | `site.ts`: name, title, links. `work.ts`: everything on Work and About |
+| `src/demos/` | One folder per demo: the scene, its controls, and its rules as plain functions |
+| `src/three/` | What the scenes share: the drawing loop, lens blur, picking, modelling helpers |
+| `src/styles/` | The CSS |
+| `public/stills/` | Photos of the scenes, for Work, the page ends, and browsers that can't draw 3D |
+| `tests/` | Tests for the rules behind the demos |
 
-Heavy pages (`/fieldops`, `/live-demo`, `/centaurus`) are lazy-loaded so the home page stays light.
-
-## Where the content lives
-
-All copy and data is in `src/content/` (typed by `src/types.ts`); components only render it.
-
-| File | Drives |
-|---|---|
-| `site.ts` | Name, email, LinkedIn, resume filename, the nav (navbar + mobile menu + footer) |
-| `tools.ts` | Home bento tiles |
-| `stats.ts` | Home stat row, Skills stat pills |
-| `terminal.ts` | The animated terminal script |
-| `stack.ts` | Home marquee |
-| `architecture.ts` | Home architecture map (nodes + edges) |
-| `caseStudies.ts` | Portfolio groups and cards |
-| `fieldops.ts` | Everything on `/fieldops` |
-| `centaurus.ts` | Everything on `/centaurus` |
-| `skills.ts` | Skill sections |
-
-Colours in content are `accent` keys (`emerald` / `sky` / `amber` / `zinc`) resolved by
-`src/components/ui/accents.ts`, so Tailwind always sees the full class names.
-
-## Development
+## Commands
 
 ```bash
 npm install
-npm run dev       # local dev server (served at /)
-npm run lint
-npm run build     # typecheck + production build to dist/
-npm run preview   # serve the production build locally at http://localhost:4173/
+npm run dev       # work on it
+npm test          # the rules behind the demos
+npm run lint      # code style, and nothing private in the text
+npm run build     # finished pages in dist/
+npm run preview   # serve dist/ at http://127.0.0.1:4173
+npm run check     # open the live site in Chrome, walk every page, report problems
+npm run stills    # photograph the scenes again after changing one
 ```
 
-## Deployment
+`npm run check -- http://127.0.0.1:4173/` checks a local copy. `check` and `stills` need Google Chrome; set
+`CHROME` if it isn't in the usual Windows place.
 
-Every push to `main` deploys twice: Vercel builds it at the domain root, and
-`.github/workflows/deploy.yml` lints, builds and publishes `dist/` to GitHub Pages under
-`/gokhans/`. `vite.config.ts` picks the base path from the `GITHUB_ACTIONS` env var, and
-`src/lib/assets.ts` resolves `public/` files against whichever base is active.
+## Keeping names out
 
-Routing uses `HashRouter`, so deep links are `/#/route` (or `/gokhans/#/route` on Pages) and no 404 fallback is needed.
+`npm run lint` fails on amounts of money, on numbers that look like job numbers, and on any name listed in
+`names.local`. That file holds one regular expression per line, such as `/\bAcme\b/`. Git ignores it, so the
+list never leaves your computer.
+
+## Publishing
+
+Every push to `main` goes live twice: Vercel serves it at the root, and `.github/workflows/deploy.yml`
+publishes it to GitHub Pages under `/gokhans/`. `vite.config.ts` works out which address it is building for.
+Links to the previous site (`/#/portfolio` and the rest) lead to the page that replaced them.
