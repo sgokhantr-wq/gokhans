@@ -18,11 +18,13 @@
   inset: 0;
 }
 
-/* The sky darkens towards the top, so the words stay readable over the stars and the crane. */
+/* Darker towards the top and along the bottom edge, so the words stay readable over the stars, the crane and the lamps. */
 .closing picture::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(#0d1538, rgb(13 21 56 / 0.82) 34%, rgb(13 21 56 / 0) 66%);
+  background:
+    linear-gradient(to top, rgb(13 21 56 / 0.74), rgb(13 21 56 / 0.52) 5rem, rgb(13 21 56 / 0) 12rem),
+    linear-gradient(#0d1538, rgb(13 21 56 / 0.82) 34%, rgb(13 21 56 / 0) 66%);
   content: '';
 }
 
@@ -143,7 +145,12 @@
   line-height: 1.02;
 }
 
-.rows article > div {
+.row-head p {
+  margin-top: 0.75rem;
+  color: var(--soft);
+}
+
+.rows article > div:not(.row-head) {
   display: grid;
   align-content: start;
   gap: 1rem;
@@ -284,9 +291,13 @@ a.shows:hover img {
 }
 
 .before > h2,
-.habits > h2 {
+.thirds > h2 {
   margin-bottom: clamp(1.5rem, 3vw, 3rem);
   font-size: clamp(2.35rem, 1.2rem + 3.6vw, 5rem);
+}
+
+.before + .before {
+  padding-top: 0;
 }
 
 .before article {
@@ -300,18 +311,15 @@ a.shows:hover img {
   font-size: 1.5rem;
   letter-spacing: -0.02em;
   line-height: 1.2;
+  text-wrap: balance;
 }
 
-.before h3 span {
+.before-field {
+  color: var(--soft);
+}
+
+.before-field span {
   display: block;
-  color: var(--soft);
-  font-size: 1.0625rem;
-  font-weight: 420;
-  letter-spacing: 0;
-}
-
-.before-made {
-  color: var(--soft);
 }
 
 .before article > div {
@@ -322,9 +330,12 @@ a.shows:hover img {
 
 @media (min-width: 60rem) {
   .before article {
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 0.55fr) minmax(0, 1.65fr);
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 0.7fr) minmax(0, 1.5fr);
   }
-  .before-made {
+  .before .tool {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 2.2fr);
+  }
+  .before-field {
     padding-top: 0.2rem;
   }
 }
@@ -375,22 +386,22 @@ a.shows:hover img {
   }
 }
 
-.habits {
+.thirds {
   padding: clamp(4rem, 9vw, 9rem) var(--gutter);
 }
 
-.habits > div {
+.thirds > div {
   display: grid;
   gap: 2rem clamp(1.5rem, 3.4vw, 4rem);
 }
 
-.habits h3 {
+.thirds h3 {
   margin-bottom: 0.6rem;
   font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.875rem);
   line-height: 1.12;
 }
 
-.habits article p {
+.thirds article p {
   max-width: 26rem;
 }
 
@@ -399,7 +410,7 @@ a.shows:hover img {
 }
 
 @media (min-width: 60rem) {
-  .habits > div {
+  .thirds > div {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

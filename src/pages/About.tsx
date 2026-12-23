@@ -1,4 +1,4 @@
-import { HABITS, ROUTE } from '../content/work.ts'
+import { ROUTE, SKILLS } from '../content/work.ts'
 
 const GROUNDS = ['morning', 'sun', 'noon', 'gold', 'night']
 
@@ -8,8 +8,8 @@ export function About() {
       <header className="page-top" data-ground="paper">
         <h1>Half operations, half software</h1>
         <p>
-          I’ve planned snacks in Istanbul, car parts in Mexico and aerospace connectors in Los Angeles. Along the way I went
-          from using planning systems, to extending them, to building one. These days I do both: run the operation, and write
+          I trained as a management engineer. Since then I’ve gone from using planning systems, to extending them, to
+          building one. Now I’m Director of Operations and Business Systems, so I do both: run the operation, and write
           what it runs on.
         </p>
       </header>
@@ -29,13 +29,13 @@ export function About() {
         </ol>
       </section>
 
-      <section className="habits" data-ground="paper" aria-labelledby="habits">
-        <h2 id="habits">How I work</h2>
+      <section className="thirds" id="skills" data-ground="paper" aria-labelledby="skills-title">
+        <h2 id="skills-title">What I work with</h2>
         <div>
-          {HABITS.map((h) => (
-            <article key={h.title}>
-              <h3>{h.title}</h3>
-              <p>{h.text}</p>
+          {SKILLS.map((s) => (
+            <article key={s.title}>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
             </article>
           ))}
         </div>

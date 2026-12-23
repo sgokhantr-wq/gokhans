@@ -194,7 +194,7 @@ function tree(): BufferGeometry {
   return m.geometry()
 }
 
-/** One rooftop air conditioner, the thing half the crews are here for. */
+/** One rooftop unit, the thing half the crews are here for. */
 export function rooftopUnit(m: Mold, x: number, y: number, z: number, scale = 1, ry = 0, body = '#e3e8ea') {
   const s = scale
   const cos = Math.cos(ry)

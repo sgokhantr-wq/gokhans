@@ -4,7 +4,7 @@ import { SITE } from '../content/site.ts'
 import { url, type RouteId } from '../routes.ts'
 import { Clock } from './Clock.tsx'
 
-/** Takes on the colour and the hour of whichever section is passing under it. */
+/** Takes on the colour of whichever section is passing under it, and on the demos page its hour too. */
 export function Header({ route }: { route: RouteId }) {
   const bar = useRef<HTMLElement>(null)
 
@@ -37,7 +37,7 @@ export function Header({ route }: { route: RouteId }) {
     </a>
   )
   return (
-    <header className="bar" ref={bar} data-ground={route === 'home' ? 'dawn' : 'paper'}>
+    <header className="bar" ref={bar} data-ground={route === 'home' || route === 'demos' ? 'dawn' : 'paper'}>
       <a className="bar-name" href={url()}>
         {SITE.name}
       </a>
@@ -46,7 +46,7 @@ export function Header({ route }: { route: RouteId }) {
         {link('about', 'about/', 'About')}
         <a href={route === 'missing' ? url('#contact') : '#contact'}>Contact</a>
       </nav>
-      {route === 'home' && <Clock />}
+      {route === 'demos' && <Clock />}
     </header>
   )
 }

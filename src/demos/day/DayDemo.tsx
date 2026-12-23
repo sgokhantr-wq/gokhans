@@ -3,7 +3,7 @@ import { Fallback } from '../../components/Fallback.tsx'
 import { dayClock } from '../../clock.ts'
 import { CREW } from '../../palette.ts'
 import { prefersStill, useScene } from '../../three/useScene.ts'
-import { DAY, JOBS, PLANNED, SETBACK, clock, lateJobs, replan, timetable, type Leg } from './plan.ts'
+import { DAY, JOBS, PLANNED, SETBACK, clock, daylight, lateJobs, replan, timetable, type Leg } from './plan.ts'
 import { PLACES, type PlaceId } from './roads.ts'
 import type { DayScene } from './scene.ts'
 
@@ -54,9 +54,7 @@ export function DayDemo() {
   /** Shows an hour everywhere outside the 3D picture. Runs on every frame, so it skips React. */
   const show = useCallback((hour: number) => {
     card.current?.style.setProperty('--now', Math.min(1, Math.max(0, at(hour))).toFixed(4))
-    // The brighter the sky, the more the headline needs a deeper blue behind it.
-    const light = Math.min(1, Math.max(0, (hour - 6.1) / 1.6), Math.max(0, (18.6 - hour) / 1.6))
-    town.current?.style.setProperty('--light', light.toFixed(2))
+    town.current?.style.setProperty('--light', daylight(hour).toFixed(2))
     const text = clock(Math.round(hour * 12) / 12)
     if (time.current && time.current.textContent !== text) {
       time.current.textContent = text

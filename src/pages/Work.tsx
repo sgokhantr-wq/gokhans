@@ -1,4 +1,4 @@
-import { BEFORE, NOW, type Project } from '../content/work.ts'
+import { JOBS, NOW, TOOLS, type Project } from '../content/work.ts'
 import { SITE } from '../content/site.ts'
 import { url } from '../routes.ts'
 
@@ -41,7 +41,7 @@ function Range() {
 function Shows({ demo, chart }: Project) {
   if (demo) {
     return (
-      <a className="shows" data-demo={demo.id} href={url(`#${demo.id}`)}>
+      <a className="shows" data-demo={demo.id} href={url(`demos/#${demo.id}`)}>
         <img src={url(`stills/${demo.id}.webp`)} alt={demo.alt} width="1800" height="1200" loading="lazy" decoding="async" />
         <span>{demo.link}</span>
       </a>
@@ -56,15 +56,18 @@ export function Work() {
       <header className="page-top">
         <h1>What I’ve built, and how I know it works</h1>
         <p>
-          Since 2026 I’ve worked for a commercial HVAC and mechanical contractor, now as {SITE.role}. Before that I worked in
-          planning, for aerospace, automotive and food companies.
+          I’ve worked in construction since 2026, now as {SITE.role}. Before that I worked in planning, in aerospace,
+          automotive and food.
         </p>
       </header>
 
       <div className="rows">
         {NOW.map((p) => (
           <article key={p.id} id={p.id}>
-            <h2>{p.title}</h2>
+            <div className="row-head">
+              <h2>{p.title}</h2>
+              <p>{p.shows}</p>
+            </div>
             <div>
               {p.text.map((t) => (
                 <p key={t}>{t}</p>
@@ -75,19 +78,27 @@ export function Work() {
         ))}
       </div>
 
+      <section className="before" aria-labelledby="tools">
+        <h2 id="tools">More tools I’ve built</h2>
+        {TOOLS.map((t) => (
+          <article key={t.title} className="tool">
+            <h3>{t.title}</h3>
+            <p>{t.text}</p>
+          </article>
+        ))}
+      </section>
+
       <section className="before" aria-labelledby="before">
         <h2 id="before">Before that</h2>
-        {BEFORE.map((b) => (
-          <article key={b.company}>
-            <h3>
-              {b.company}
-              <span>
-                From {b.from}, {b.place}
-              </span>
-            </h3>
-            <p className="before-made">{b.made}</p>
+        {JOBS.filter((j) => j.more).map((j) => (
+          <article key={j.title}>
+            <h3>{j.title}</h3>
+            <p className="before-field">
+              {j.field}, {j.place}
+              <span>{j.when}</span>
+            </p>
             <div>
-              {b.text.map((t) => (
+              {j.more!.map((t) => (
                 <p key={t}>{t}</p>
               ))}
             </div>

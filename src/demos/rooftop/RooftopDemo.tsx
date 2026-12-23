@@ -43,7 +43,7 @@ export function RooftopDemo() {
   return (
     <div className="demo roof" data-state={state}>
       <div className="stage">
-        <canvas ref={canvas} role="img" aria-label="The roof of a school, where a crew swaps an old air conditioner for a new one." />
+        <canvas ref={canvas} role="img" aria-label="The roof of a school, where a crew swaps an old unit for a new one." />
         <Fallback name="field" state={state} />
       </div>
 

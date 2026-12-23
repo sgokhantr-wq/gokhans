@@ -17,15 +17,9 @@ export function Contact({ route }: { route: RouteId }) {
         />
       </picture>
       <div className="closing-words">
-        <h2>
-          <time dateTime="20:30">8:30 PM</time>
-          <span>Tell me how your day runs.</span>
-        </h2>
+        <h2>Outgrowing the way you work?</h2>
         <div>
-          <p>
-            I trained as a management engineer, planned production for cars and aerospace, and now run operations and the
-            systems behind them. If any of this sounds like your day, I’d like to hear about it.
-          </p>
+          <p>Tell me how your days run now, and where they get stuck. I’d like to hear about it.</p>
           <p className="hero-links">
             {SITE.email && (
               <a className="button light" href={`mailto:${SITE.email}`}>
@@ -42,11 +36,12 @@ export function Contact({ route }: { route: RouteId }) {
         </div>
       </div>
       <footer>
-        <p>{route === 'home' ? 'The town, its jobs and its records are made up. The questions are real.' : 'The town is made up. The work is real.'}</p>
+        <p>{route === 'demos' ? 'The town, its jobs and its records are made up. The questions are real.' : 'The town is made up. The work is real.'}</p>
         <nav aria-label="Footer">
           <a href={url()}>Home</a>
           <a href={url('work/')}>Work</a>
           <a href={url('about/')}>About</a>
+          <a href={url('demos/')}>Demos</a>
         </nav>
       </footer>
     </section>

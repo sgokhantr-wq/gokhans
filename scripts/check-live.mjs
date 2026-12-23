@@ -12,16 +12,20 @@ const SIZES = [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
 ]
-const PAGES = ['', 'work/', 'about/', 'no-such-page']
-/** Addresses of the previous site, and where they should lead now. */
+const PAGES = ['', 'demos/', 'work/', 'about/', 'no-such-page']
+/** Addresses from earlier versions of the site, and where they should lead now. */
 const MOVED = {
   '#/fieldops': 'work/',
   '#/portfolio': 'work/',
   '#/centaurus': 'work/#assistant',
-  '#/live-demo': '#plan',
-  '#/skills': 'about/',
+  '#/live-demo': 'demos/#plan',
+  '#/skills': 'about/#skills',
   '#/contact': '#contact',
+  '#ask': 'demos/#ask',
 }
+
+/** Some hosts add a closing slash, so an address counts as the same with or without one. */
+const same = (a, b) => a.replace(/\/$/, '') === b.replace(/\/$/, '')
 
 const problems = []
 const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist'] })
@@ -34,7 +38,7 @@ async function walk(path, viewport) {
     if (m.type() === 'error' && path !== 'no-such-page') problems.push(`${name}: ${m.text()}`)
   })
   page.on('response', (r) => {
-    if (r.status() >= 400 && !(path === 'no-such-page' && r.url() === BASE + path)) problems.push(`${name}: ${r.status()} ${r.url()}`)
+    if (r.status() >= 400 && !(path === 'no-such-page' && same(r.url(), BASE + path))) problems.push(`${name}: ${r.status()} ${r.url()}`)
   })
   const answer = await page.goto(BASE + path, { waitUntil: 'load' })
   const expected = path === 'no-such-page' ? 404 : 200
@@ -70,12 +74,12 @@ async function follow(from, to) {
 }
 
 try {
-  // The home page runs six scenes, so its two sizes take turns. The rest is light.
+  // The demos page runs six scenes, so its two sizes take turns. The rest is lighter.
   await Promise.all([
     (async () => {
-      for (const size of SIZES) await walk('', size)
+      for (const size of SIZES) await walk('demos/', size)
     })(),
-    ...PAGES.slice(1).flatMap((path) => SIZES.map((size) => walk(path, size))),
+    ...PAGES.filter((path) => path !== 'demos/').flatMap((path) => SIZES.map((size) => walk(path, size))),
     ...Object.entries(MOVED).map(([from, to]) => follow(from, to)),
   ])
 } finally {

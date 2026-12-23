@@ -23,6 +23,13 @@ html {
   scroll-behavior: smooth;
 }
 
+/* On very large screens everything grows together. */
+@media (min-width: 137.5rem) and (min-height: 68rem) {
+  html {
+    font-size: 118.75%;
+  }
+}
+
 body {
   background: var(--paper);
   color: var(--ink);

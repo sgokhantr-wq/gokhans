@@ -175,6 +175,9 @@ export function vanAt(legs: Leg[], hour: number): VanPose {
 export const progress = (leg: Leg, hour: number): number =>
   Math.min(1, Math.max(0, (hour - leg.from) / (leg.to - leg.from)))
 
+/** How bright the sky is, 0 to 1. The brighter it gets, the deeper the blue the headline needs behind it. */
+export const daylight = (hour: number): number => Math.min(1, Math.max(0, (hour - 6.1) / 1.6), Math.max(0, (18.6 - hour) / 1.6))
+
 /** "10:20 AM" */
 export function clock(hour: number): string {
   const minutes = Math.round(hour * 60)

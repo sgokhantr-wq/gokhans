@@ -4,8 +4,13 @@ Personal website of Gokhan Sahin, Director of Operations and Business Systems.
 
 **Live:** https://gokhans.vercel.app/ (copy: https://sgokhantr-wq.github.io/gokhans/)
 
-The home page is one working day in miniature. Each section is an hour, a question that comes up then, and a
-working 3D answer:
+The home page says what Gokhan does well: system design, tool design, standardizing workflows and scaling
+companies. One 3D picture goes with it. The same 384 blocks start as five heaps and become a system, a pair of
+tools, a workflow and a growing company as the reader scrolls. Work has the projects behind it, About the places
+and the skills.
+
+The Demos page is one working day in miniature. Each section is an hour, a question that comes up then, and a 3D
+answer to play with:
 
 | Hour | Question | Demo |
 |---|---|---|
@@ -16,8 +21,7 @@ working 3D answer:
 | 3:30 PM | Are we paying for what we got? | Order, receipt, bill and payment, mirrored in the books |
 | 6:00 PM | What happened on that job? | 720 records that stand up when they know the answer |
 
-The town, its jobs and its records are made up. The numbers about real work, on the home and Work pages, were
-measured.
+The town, its jobs and its records are made up. The numbers about real work were measured.
 
 ## Built with
 
@@ -28,20 +32,21 @@ without JavaScript. three.js loads afterwards, one scene at a time, as each come
 
 | Path | What it holds |
 |---|---|
-| `src/pages/` | Home, Work, About and the 404 page |
-| `src/content/` | `site.ts`: name, title, links. `work.ts`: everything on Work and About |
+| `src/pages/` | Home, Work, About, Demos and the 404 page |
+| `src/content/` | The words. `site.ts`: name, title, links. `strengths.ts`: the four strengths. `work.ts`: projects, jobs, places, skills |
+| `src/strengths/` | The blocks: where each one goes (`formations.ts`) and how they get there (`scene.ts`) |
 | `src/demos/` | One folder per demo: the scene, its controls, and its rules as plain functions |
 | `src/three/` | What the scenes share: the drawing loop, lens blur, picking, modelling helpers |
 | `src/styles/` | The CSS |
 | `public/stills/` | Photos of the scenes, for Work, the page ends, and browsers that can't draw 3D |
-| `tests/` | Tests for the rules behind the demos |
+| `tests/` | Tests for the rules behind the demos and the blocks |
 
 ## Commands
 
 ```bash
 npm install
 npm run dev       # work on it
-npm test          # the rules behind the demos
+npm test          # the rules behind the demos and the blocks
 npm run lint      # code style, and nothing private in the text
 npm run build     # finished pages in dist/
 npm run preview   # serve dist/ at http://127.0.0.1:4173
@@ -62,4 +67,4 @@ list never leaves your computer.
 
 Every push to `main` goes live twice: Vercel serves it at the root, and `.github/workflows/deploy.yml`
 publishes it to GitHub Pages under `/gokhans/`. `vite.config.ts` works out which address it is building for.
-Links to the previous site (`/#/portfolio` and the rest) lead to the page that replaced them.
+Old links (`/#/portfolio`, `/#plan` and the rest) lead to the page that replaced them.

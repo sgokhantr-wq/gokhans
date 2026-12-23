@@ -1,23 +1,29 @@
-import { Part } from '../components/Part.tsx'
+import { HABITS, JOBS, STUDIES } from '../content/work.ts'
 import { SITE } from '../content/site.ts'
-import { CapacityDemo } from '../demos/capacity/CapacityDemo.tsx'
-import { ConnectorDemo } from '../demos/connector/ConnectorDemo.tsx'
-import { DayDemo } from '../demos/day/DayDemo.tsx'
-import { LedgerDemo } from '../demos/ledger/LedgerDemo.tsx'
-import { RecordsDemo } from '../demos/records/RecordsDemo.tsx'
-import { RooftopDemo } from '../demos/rooftop/RooftopDemo.tsx'
+import { STRENGTHS } from '../content/strengths.ts'
+import { Backdrop } from '../demos/day/Backdrop.tsx'
 import { url } from '../routes.ts'
+import { Strengths } from '../strengths/Strengths.tsx'
+
+/** The demos, by the question each one answers. */
+const DEMOS = [
+  { id: 'plan', ground: 'morning', question: 'Can we take one more job?' },
+  { id: 'build', ground: 'sun', question: 'Do we have the parts?' },
+  { id: 'field', ground: 'noon', question: 'How’s it going out there?' },
+  { id: 'pay', ground: 'gold', question: 'Are we paying for what we got?' },
+  { id: 'ask', ground: 'night', question: 'What happened on that job?' },
+]
 
 export function Home() {
   return (
     <main id="main">
-      <section className="hero" id="dawn" data-ground="dawn" data-hour="6">
+      <section className="hero front" data-ground="dawn">
         <div className="hero-words">
-          <h1>I run operations and build the systems behind them.</h1>
+          <h1>I design the systems and tools growing companies run on.</h1>
           <div>
             <p>
-              I’m {SITE.name}, {SITE.role}. This page is one working day in miniature, and every part of it works. Try
-              breaking it.
+              I’m {SITE.name}, {SITE.role}. I find where work gets stuck, settle on one good way to do it, and build the
+              tool that makes it easy.
             </p>
             <p className="hero-links">
               <a className="button light" href={url('work/')}>
@@ -29,108 +35,80 @@ export function Home() {
             </p>
           </div>
         </div>
-        <DayDemo />
+        <Backdrop above=".hero-words" below=".panel" />
+        <nav className="panel" aria-label="What I do well">
+          {STRENGTHS.map((s) => (
+            <a key={s.id} href={`#${s.id}`}>
+              <b>{s.name}</b>
+              <span>{s.short}</span>
+            </a>
+          ))}
+        </nav>
       </section>
 
-      <Part
-        id="plan"
-        ground="morning"
-        hour={7}
-        title="Can we take one more job?"
-        words={
-          <p>
-            Each block is a job, stacked on the day it’s promised for. The glass is every hour the crews have. Whatever
-            pokes through is a promise nobody can keep.
-          </p>
-        }
-        real={
-          <p>
-            In the ERP I built, one list of demand feeds the planning board, the calendar, the map and the capacity view.
-            Book a day off, and nobody can schedule you on it.
-          </p>
-        }
-      >
-        <CapacityDemo />
-      </Part>
+      <Strengths />
 
-      <Part
-        id="build"
-        ground="sun"
-        hour={9.5}
-        title="Do we have the parts?"
-        words={<p>One small connector is 43 pieces. Say how many you want to build, and see what’s missing.</p>}
-        real={
+      <section className="posts" data-ground="paper" aria-labelledby="posts">
+        <div className="two">
+          <h2 id="posts">Four industries, the same kind of problem</h2>
           <p>
-            In aerospace I worked with more than 900 part numbers and parts lists up to five levels deep, and led their move
-            to a new ERP, Microsoft Dynamics 365 Business Central. (This connector is a generic one, modeled for this page.)
+            I’ve worked in food in Istanbul, automotive in Mexico and aerospace in Los Angeles. Now I run operations in
+            construction. The products change. The way work gets stuck doesn’t.
           </p>
-        }
-      >
-        <ConnectorDemo />
-      </Part>
+        </div>
+        <ol>
+          {[...JOBS, STUDIES].map((j) => (
+            <li key={j.title}>
+              <h3>{j.title}</h3>
+              <p>
+                {[j.field, j.place].filter(Boolean).join(', ')}
+                <span>{j.when}</span>
+              </p>
+              <p>{j.did}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="hero-links">
+          <a className="button" href={url('work/')}>
+            See what I built
+          </a>
+          <a className="plain" href={url('about/')}>
+            More about me
+          </a>
+        </p>
+      </section>
 
-      <Part
-        id="field"
-        ground="noon"
-        hour={13.25}
-        title="How’s it going out there?"
-        words={
-          <p>
-            Crews already live in their messages, so I put the job there. Tap through a rooftop swap, and watch the office
-            find out without calling anyone.
-          </p>
-        }
-        real={
-          <p>
-            We built this mobile layer inside the messaging app the crews already use. A new job reaches them in about five
-            minutes. It used to take two and a half hours.
-          </p>
-        }
-      >
-        <RooftopDemo />
-      </Part>
+      <section className="thirds ground-sun" data-ground="sun" aria-labelledby="habits">
+        <h2 id="habits">How I work</h2>
+        <div>
+          {HABITS.map((h) => (
+            <article key={h.title}>
+              <h3>{h.title}</h3>
+              <p>{h.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
 
-      <Part
-        id="pay"
-        ground="gold"
-        hour={15.5}
-        title="Are we paying for what we got?"
-        words={
+      <section className="tryit" data-ground="paper" aria-labelledby="tryit">
+        <div className="two">
+          <h2 id="tryit">Try it yourself</h2>
           <p>
-            Four papers have to agree. Each one stands on its copy in the books, so nobody types it twice. Send a truck
-            that’s a few boxes short, and see what happens to the bill.
+            I built one working day in 3D, with a question for each part of it. Level the crews, send a truck that’s a few
+            boxes short, ask the records. <a href={url('demos/')}>Start at 6 AM</a>
           </p>
-        }
-        real={
-          <p>
-            Orders, receipts, bills and payments run in the ERP, and QuickBooks Online mirrors them. I also moved the
-            company’s books into a new QuickBooks Online company.
-          </p>
-        }
-      >
-        <LedgerDemo />
-      </Part>
-
-      <Part
-        id="ask"
-        ground="night"
-        hour={18}
-        title="What happened on that job?"
-        words={
-          <p>
-            Ask in plain words. Every record hears the question, and only the ones that know the answer stand up. If none
-            do, it says so.
-          </p>
-        }
-        real={
-          <p>
-            The assistant I built can read the company’s records and can’t change them. I tried 31 attacks on it, and all 31
-            were blocked. It has also described more than 30,000 jobsite photos.
-          </p>
-        }
-      >
-        <RecordsDemo />
-      </Part>
+        </div>
+        <ul>
+          {DEMOS.map((d) => (
+            <li key={d.id}>
+              <a className={`ground-${d.ground}`} href={url(`demos/#${d.id}`)}>
+                <span>{d.question}</span>
+                <img src={url(`stills/${d.id}.webp`)} alt="" width="1800" height="1200" loading="lazy" decoding="async" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
     </main>
   )
 }

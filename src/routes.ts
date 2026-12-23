@@ -1,6 +1,6 @@
 import { SITE } from './content/site.ts'
 
-export type RouteId = 'home' | 'work' | 'about' | 'missing'
+export type RouteId = 'home' | 'work' | 'about' | 'demos' | 'missing'
 
 export interface Route {
   id: RouteId
@@ -16,7 +16,7 @@ export const ROUTES: Route[] = [
     path: '',
     title: `${SITE.name}, ${SITE.role}`,
     description:
-      'Gokhan Sahin runs operations and builds the systems behind them. See a working day in miniature: scheduling, capacity, assemblies, field crews, purchasing and AI, in 3D.',
+      'Gokhan Sahin designs the systems and tools growing companies run on: system design, tool design, standard workflows and scaling, from planning to payment.',
   },
   {
     id: 'work',
@@ -30,7 +30,14 @@ export const ROUTES: Route[] = [
     path: 'about/',
     title: `About ${SITE.name}`,
     description:
-      'Director of Operations and Business Systems. Management engineer, Six Sigma Green Belt, with planning work in food, automotive, aerospace and field service.',
+      'Director of Operations and Business Systems. Management engineer, Six Sigma Green Belt, with work in food, automotive, aerospace and construction.',
+  },
+  {
+    id: 'demos',
+    path: 'demos/',
+    title: `One working day in 3D, ${SITE.name}`,
+    description:
+      'Six 3D demos you can play with: a town with four crews, two weeks of capacity, a parts list, a rooftop swap, purchase to payment, and an assistant that won’t guess.',
   },
   {
     id: 'missing',
@@ -39,6 +46,17 @@ export const ROUTES: Route[] = [
     description: 'This page does not exist.',
   },
 ]
+
+/** Where old addresses of the home page lead now: the first site used /#/page, the second kept its demos there. */
+const MOVED: Record<string, string> = {
+  '#/fieldops': 'work/',
+  '#/portfolio': 'work/',
+  '#/centaurus': 'work/#assistant',
+  '#/live-demo': 'demos/#plan',
+  '#/skills': 'about/#skills',
+  '#/contact': '#contact',
+  ...Object.fromEntries(['dawn', 'plan', 'build', 'field', 'pay', 'ask'].map((id) => [`#${id}`, `demos/#${id}`])),
+}
 
 const BASE = import.meta.env.BASE_URL
 
@@ -86,8 +104,8 @@ export function headFor(route: Route): string {
     }
     tags.push(
       `<script type="application/ld+json">${JSON.stringify(person)}</script>`,
-      // Links to the previous site used /#/page addresses. Send them to the page that replaced them.
-      `<script>(function(){var m={'#/fieldops':'work/','#/portfolio':'work/','#/centaurus':'work/#assistant','#/live-demo':'#plan','#/skills':'about/','#/contact':'#contact'}[location.hash];if(m)location.replace('${BASE}'+m)})()</script>`,
+      // Send old addresses to the page that replaced them.
+      `<script>(function(){var m=${JSON.stringify(MOVED)}[location.hash];if(m)location.replace('${BASE}'+m)})()</script>`,
     )
   }
   return tags.join('\n    ')

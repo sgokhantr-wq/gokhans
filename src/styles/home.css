@@ -1,0 +1,461 @@
+/* The front of the home page: who I am in the sky, what I do well on the lawn */
+.front {
+  grid-template-rows: auto minmax(13rem, 1fr) auto;
+}
+
+@media (max-width: 23.5rem) {
+  .front h1 {
+    font-size: 2.15rem;
+  }
+}
+
+.panel {
+  z-index: 1;
+  grid-row: 3;
+  display: grid;
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1.2rem 3rem rgb(6 14 40 / 0.35);
+}
+
+.panel a {
+  position: relative;
+  display: grid;
+  gap: 0.15rem;
+  align-content: start;
+  padding: 0.8rem 1.1rem;
+  text-decoration: none;
+}
+
+/* On a phone the four names fit the first screen, two by two. */
+@media (max-width: 59.99rem) {
+  .panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .panel a:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .panel a:nth-child(even) {
+    border-left: 1px solid var(--line);
+  }
+}
+
+.panel b {
+  font-size: 1.1875rem;
+  font-weight: 640;
+  letter-spacing: -0.018em;
+  line-height: 1.2;
+}
+
+.panel span {
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.panel a:hover b {
+  text-decoration: underline;
+  text-decoration-thickness: 0.075em;
+  text-underline-offset: 0.2em;
+}
+
+@media (max-width: 40rem) {
+  .panel a {
+    align-content: center;
+    min-height: 3.75rem;
+    padding: 0.7rem 0.95rem;
+  }
+  .panel b {
+    font-size: 1.0625rem;
+  }
+  .panel span {
+    display: none;
+  }
+}
+
+[data-ground='dawn'] .panel :focus-visible {
+  outline-color: #2f6bff;
+  outline-offset: -4px;
+  border-radius: 1rem;
+}
+
+.town-play {
+  position: relative;
+  z-index: 1;
+  grid-row: 2;
+  align-self: end;
+  justify-self: end;
+  margin-bottom: 0.9rem;
+  background: rgb(16 34 84 / 0.8);
+}
+
+@media (min-width: 60rem) {
+  .panel {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .panel a {
+    gap: 0.35rem;
+    padding: 1.25rem 1.5rem 1.4rem;
+  }
+  .panel a + a::before {
+    content: '';
+    position: absolute;
+    top: 1.25rem;
+    bottom: 1.25rem;
+    left: 0;
+    width: 1px;
+    background: var(--line);
+  }
+  .panel b {
+    font-size: 1.375rem;
+  }
+}
+
+/* What I do well: the words pass by, the blocks stay and rearrange themselves */
+html {
+  --step: #dfe5ee;
+  --step-ink: var(--ink);
+}
+html:has([data-step='system']) {
+  --step: #cfe8f7;
+}
+html:has([data-step='tools']) {
+  --step: #ffd3c2;
+}
+html:has([data-step='workflow']) {
+  --step: #c9ecdd;
+}
+html:has([data-step='growth']) {
+  --step: #121c47;
+  --step-ink: #fff;
+}
+
+.bar[data-ground='steps'] {
+  background: var(--step);
+  color: var(--step-ink);
+}
+
+.strengths {
+  position: relative;
+  background: var(--step);
+  color: var(--step-ink);
+  transition:
+    background 0.7s,
+    color 0.5s;
+}
+
+.blocks {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  height: 47svh;
+  background: var(--step);
+  transition: background 0.7s;
+}
+
+.blocks canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+[data-state='live'] .blocks canvas {
+  opacity: 1;
+}
+
+.blocks .tags {
+  visibility: hidden;
+}
+
+[data-state='live'] .blocks .tags {
+  visibility: visible;
+}
+
+.blocks .tags span {
+  padding: 0.28rem 0.7rem;
+  border-radius: 0.5rem;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 560;
+  line-height: 1.35;
+  opacity: 0;
+}
+
+@media (max-width: 40rem), (max-height: 34rem) {
+  .blocks .tags span {
+    padding: 0.2rem 0.45rem;
+    font-size: 0.8125rem;
+  }
+}
+
+.blocks .tags .tag-growth {
+  background: #fff;
+  color: var(--ink);
+}
+
+.step {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  min-height: 64svh;
+  padding: 1.5rem var(--gutter) 3.5rem;
+  scroll-margin-top: 47svh;
+}
+
+.step h2 {
+  font-size: clamp(2.35rem, 1.2rem + 3.6vw, 4.75rem);
+}
+
+.step-text {
+  font-size: clamp(1.1875rem, 1rem + 0.5vw, 1.4375rem);
+  line-height: 1.42;
+}
+
+.proof {
+  margin-top: 0.4rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+}
+
+.proof b {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-size: clamp(2rem, 1.3rem + 2vw, 3.25rem);
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.uses span {
+  font-weight: 620;
+}
+
+/* Browsers that can't draw the blocks get a photo of them in every step. */
+.step .fallback {
+  position: static;
+  height: auto;
+  max-width: 40rem;
+}
+
+.strengths[data-state='none'] .blocks {
+  display: none;
+}
+
+.strengths[data-state='none'] .step {
+  scroll-margin-top: var(--bar);
+}
+
+@media (scripting: none) {
+  .blocks {
+    display: none;
+  }
+}
+
+/* Wide screens, and phones held sideways: the words on the left, the picture beside them */
+@media (min-width: 60rem), (min-width: 40rem) and (max-height: 34rem) {
+  .strengths {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .blocks,
+  .steps {
+    grid-area: 1 / 1;
+  }
+  .blocks {
+    z-index: 0;
+    align-self: start;
+    height: 100svh;
+  }
+  .steps {
+    display: grid;
+    z-index: 1;
+    gap: 12svh;
+    padding: 6svh 0;
+    pointer-events: none;
+  }
+  .step {
+    max-width: calc(var(--gutter) + min(42vw, 37rem));
+    min-height: 100svh;
+    padding: calc(var(--bar) + 1rem) 0 2rem var(--gutter);
+    scroll-margin-top: 0;
+  }
+  .step > * {
+    pointer-events: auto;
+  }
+  .step .fallback,
+  .step noscript {
+    position: absolute;
+    left: 54vw;
+    width: 40vw;
+  }
+  .step noscript .fallback {
+    position: static;
+    width: 100%;
+  }
+}
+
+@media (max-width: 59.99rem) and (max-height: 34rem) {
+  .step h2 {
+    font-size: 2.1rem;
+  }
+  .step-text {
+    font-size: 1.0625rem;
+  }
+}
+
+/* Where I've done it */
+.posts {
+  padding: clamp(4.5rem, 9vw, 9rem) var(--gutter);
+}
+
+/* A headline with a few words beside it */
+.two {
+  display: grid;
+  gap: 1.25rem clamp(2rem, 6vw, 7rem);
+}
+
+.two h2 {
+  max-width: 15ch;
+  font-size: clamp(2.35rem, 1.2rem + 3.6vw, 5rem);
+}
+
+.two p {
+  max-width: 34rem;
+  font-size: clamp(1.1875rem, 1rem + 0.5vw, 1.4375rem);
+  line-height: 1.42;
+}
+
+@media (min-width: 60rem) {
+  .two {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: end;
+  }
+}
+
+.posts ol {
+  margin-top: clamp(2rem, 4vw, 4rem);
+  padding: 0;
+  list-style: none;
+}
+
+.posts li {
+  display: grid;
+  gap: 0.4rem clamp(1.5rem, 3.4vw, 4rem);
+  padding: 1.35rem 0 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.posts h3 {
+  font-size: clamp(1.375rem, 1.15rem + 0.7vw, 1.75rem);
+  letter-spacing: -0.022em;
+  line-height: 1.15;
+}
+
+.posts li p {
+  max-width: 34rem;
+}
+
+.posts li h3 + p {
+  color: var(--soft);
+}
+
+.posts li span {
+  display: block;
+}
+
+.posts .hero-links {
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.posts .plain {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (min-width: 60rem) {
+  .posts li {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+  .posts li p {
+    padding-top: 0.15rem;
+  }
+}
+
+/* The way to the demos */
+.tryit {
+  padding-top: clamp(4.5rem, 9vw, 9rem);
+}
+
+.tryit .two {
+  padding: 0 var(--gutter) clamp(2rem, 4vw, 4rem);
+}
+
+.tryit ul {
+  display: grid;
+  padding: 0;
+  list-style: none;
+}
+
+.tryit li a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9.5rem;
+  align-items: center;
+  height: 100%;
+  min-height: 7rem;
+  overflow: hidden;
+  text-decoration: none;
+}
+
+.tryit li span {
+  padding: 1rem 0 1rem var(--gutter);
+  font-size: 1.375rem;
+  font-weight: 620;
+  letter-spacing: -0.022em;
+  line-height: 1.12;
+}
+
+.tryit li a:hover span,
+.tryit li a:focus-visible span {
+  text-decoration: underline;
+  text-decoration-thickness: 0.075em;
+  text-underline-offset: 0.18em;
+}
+
+.tryit li img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 7rem;
+  object-fit: cover;
+  transition: transform 0.6s var(--out);
+}
+
+.tryit li a:hover img {
+  transform: scale(1.04);
+}
+
+@media (min-width: 60rem) {
+  .tryit ul {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .tryit li a {
+    grid-template: auto 1fr / minmax(0, 1fr);
+    align-items: start;
+  }
+  .tryit li span {
+    min-height: 6.4rem;
+    padding: 1.4rem 1.25rem 0;
+    font-size: clamp(1.25rem, 0.75rem + 0.8vw, 1.75rem);
+  }
+  .tryit li:first-child span {
+    padding-left: var(--gutter);
+  }
+  .tryit li img {
+    height: clamp(14rem, 22vw, 26rem);
+  }
+}

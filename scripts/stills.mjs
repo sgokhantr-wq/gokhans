@@ -1,5 +1,5 @@
 /**
- * Photographs the 3D scenes: the town at night, one picture per demo, and the link preview.
+ * Photographs the 3D scenes: the town at night, the blocks, one picture per demo, and the link preview.
  *   npm run stills            all of them
  *   npm run stills night og   only these
  * The pictures are committed, so building the site does not need a browser.
@@ -10,12 +10,14 @@ import { createServer } from 'vite'
 
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const DEMO = { w: 1200, h: 800 }
+const BLOCKS = { w: 940, h: 700, run: blocks }
 
 /** Each runs in a blank page that has one canvas, `c`. */
 const SHOTS = {
   day: { w: 2000, h: 1000, run: town, hour: 6, clear: [0.45, 0.8] },
   night: { w: 2000, h: 1000, run: town, hour: 20.4, clear: [0.5, 0.97] },
   'night-tall': { w: 900, h: 1300, run: town, hour: 20.4, clear: [0.6, 0.93] },
+  ...Object.fromEntries(['mess', 'system', 'tools', 'workflow', 'growth'].map((id, step) => [id, { ...BLOCKS, step }])),
   plan: {
     ...DEMO,
     async run(c) {
@@ -56,6 +58,11 @@ const SHOTS = {
   og: { w: 1200, h: 630, run: town, hour: 18.05, clear: [0.55, 1.02], words: true, type: 'jpeg' },
 }
 
+async function blocks(c, { step }) {
+  const { mountBlocks } = await import('/src/strengths/scene.ts')
+  mountBlocks({ canvas: c, labels: [], still: true, covered: () => 0 }).go(step)
+}
+
 async function town(c, { hour, clear, words }) {
   const [{ mountDay }, { timetable, PLANNED }] = await Promise.all([import('/src/demos/day/scene.ts'), import('/src/demos/day/plan.ts')])
   const day = mountDay({
@@ -71,7 +78,7 @@ async function town(c, { hour, clear, words }) {
       'beforeend',
       `<div style="position:absolute;inset:0;padding:64px 72px;color:#fff;background:linear-gradient(#14306b 0,rgb(20 48 107/.55) 45%,transparent 62%)">
         <div style="font-size:78px;font-weight:640;letter-spacing:-.03em;line-height:1">Gokhan Sahin</div>
-        <div style="margin-top:20px;font-size:35px;line-height:1.25">Director of Operations and Business Systems</div>
+        <div style="margin-top:20px;font-size:35px;line-height:1.25">I design the systems and tools growing companies run on.</div>
       </div>`,
     )
   }
@@ -96,15 +103,15 @@ try {
     )
     await page.goto('http://127.0.0.1:5198/__still')
     await page.evaluate(
-      async ([source, options, helper]) => {
+      async ([source, options]) => {
         await import('/src/styles/index.css')
         document.body.style.setProperty('background', 'none', 'important')
         await document.fonts.load('640 40px "Schibsted Grotesk Variable"', 'Order 12')
-        window.town = new Function(`return ${helper}`)()
-        const run = source ? new Function(`return ({${source}}).run`)() : window.town
+        // A method (`async run(c) {…}`) only parses inside an object, a function also on its own.
+        const run = source.startsWith('async function') ? new Function(`return ${source}`)() : new Function(`return ({${source}}).run`)()
         await run(document.querySelector('canvas'), options)
       },
-      [run === town ? '' : run.toString(), rest, town.toString()],
+      [run.toString(), rest],
     )
     await page.waitForTimeout(3200)
     const png = await page.screenshot({ type: 'png', omitBackground: type === 'webp' })
